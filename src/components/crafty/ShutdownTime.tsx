@@ -1,8 +1,8 @@
-import Timer from "lucide-solid/icons/timer";
 import { Show } from "solid-js";
 import { m } from "../../paraglide/messages";
 import { useCrafty } from "../../provider/CraftyProvider";
 import { formatDuration } from "../../utils/heatProgress";
+import { Timer } from "../icons";
 import { StatusNote } from "../TemperatureControls";
 
 /**

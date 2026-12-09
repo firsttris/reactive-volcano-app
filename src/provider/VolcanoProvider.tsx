@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createContext, Show, useContext } from "solid-js";
 import type { VolcanoDriver } from "../devices/volcano/driver";
 import {
@@ -18,11 +18,7 @@ const VolcanoStoreProvider = (props: {
   const store = createVolcanoStore(props.driver, (error) =>
     reportStartFailure(props.driver, error)
   );
-  return (
-    <VolcanoContext.Provider value={store}>
-      {props.children}
-    </VolcanoContext.Provider>
-  );
+  return <VolcanoContext value={store}>{props.children}</VolcanoContext>;
 };
 
 /** Renders its children only while a Volcano is connected */

@@ -1,9 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import {
   createEffect,
   createSignal,
   createUniqueId,
-  type JSX,
-  on,
   onCleanup,
   Show,
 } from "solid-js";
@@ -83,25 +82,23 @@ export const TemperatureGauge = (props: TemperatureGaugeProps) => {
 
   // A new target or heater state makes the old heating rate meaningless
   createEffect(
-    on(
-      () => [props.heating, props.target] as const,
-      () => setSamples([])
-    )
+    () => [props.heating, props.target] as const,
+    () => {
+      setSamples([]);
+    }
   );
 
   createEffect(
-    on(
-      () => props.current,
-      (temp) => {
-        if (temp === undefined || !isPlausibleTemp(temp)) return;
-        const time = Date.now();
-        setNow(time);
-        setSamples((prev) => [
-          ...prev.filter((s) => time - s.time <= RATE_WINDOW_MS),
-          { time, temp },
-        ]);
-      }
-    )
+    () => props.current,
+    (temp) => {
+      if (temp === undefined || !isPlausibleTemp(temp)) return;
+      const time = Date.now();
+      setNow(time);
+      setSamples((prev) => [
+        ...prev.filter((s) => time - s.time <= RATE_WINDOW_MS),
+        { time, temp },
+      ]);
+    }
   );
 
   // Notifications only arrive on change, so keep the estimate from going stale

@@ -1,9 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import {
   type Accessor,
   createContext,
   createEffect,
   createSignal,
-  type JSX,
   useContext,
 } from "solid-js";
 
@@ -39,19 +39,19 @@ const EffectsContext = createContext<EffectsContextType>();
 export const EffectsProvider = (props: { children: JSX.Element }) => {
   const [level, setLevel] = createSignal(readLevel());
 
-  createEffect(() => {
-    document.documentElement.dataset.effects = level();
+  createEffect(level, (value) => {
+    document.documentElement.dataset.effects = value;
     try {
-      localStorage.setItem(STORAGE_KEY, level());
+      localStorage.setItem(STORAGE_KEY, value);
     } catch {
       // Storage can be unavailable (private mode); the level is then lost
     }
   });
 
   return (
-    <EffectsContext.Provider value={{ level, setLevel }}>
+    <EffectsContext value={{ level, setLevel }}>
       {props.children}
-    </EffectsContext.Provider>
+    </EffectsContext>
   );
 };
 

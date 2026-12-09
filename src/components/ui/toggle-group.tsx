@@ -1,7 +1,7 @@
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as ToggleGroupPrimitive from "@kobalte/core/toggle-group";
-import type { JSX, ValidComponent } from "solid-js";
-import { splitProps } from "solid-js";
+import type { JSX, ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
 import { cn } from "../../lib/utils";
 
 type ToggleGroupRootProps<T extends ValidComponent = "div"> =
@@ -14,7 +14,8 @@ type ToggleGroupRootProps<T extends ValidComponent = "div"> =
 const ToggleGroup = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, ToggleGroupRootProps<T>>
 ) => {
-  const [local, others] = splitProps(props as ToggleGroupRootProps, ["class"]);
+  const local = props as ToggleGroupRootProps;
+  const others = omit(local, "class");
   return (
     <ToggleGroupPrimitive.Root
       class={cn("flex items-center gap-1 rounded-xl bg-muted p-1", local.class)}
@@ -31,7 +32,8 @@ type ToggleGroupItemProps<T extends ValidComponent = "button"> =
 const ToggleGroupItem = <T extends ValidComponent = "button">(
   props: PolymorphicProps<T, ToggleGroupItemProps<T>>
 ) => {
-  const [local, others] = splitProps(props as ToggleGroupItemProps, ["class"]);
+  const local = props as ToggleGroupItemProps;
+  const others = omit(local, "class");
   return (
     <ToggleGroupPrimitive.Item
       class={cn(

@@ -1,9 +1,9 @@
-import MapPin from "lucide-solid/icons/map-pin";
 import { type Component, Show } from "solid-js";
 import { AnalysisSection } from "../components/AnalysisSection";
 import { AppSettingsSection } from "../components/AppSettingsSection";
 import { PageTitle } from "../components/DeviceShell";
 import { FactoryReset } from "../components/FactoryReset";
+import { MapPin } from "../components/icons";
 import {
   InfoRow,
   SettingRow,

@@ -49,6 +49,10 @@ jobs:
       - name: Lint
         run: bunx biome ci --reporter=github .
 
+      # Fails on Solid 1.x forms (docs/solid-2.0/MIGRATION.md)
+      - name: Solid 2.0 check
+        run: bun scripts/solid2.ts
+
       - name: Unit tests
         run: bun run test
 
@@ -106,9 +110,10 @@ jobs:
         run: grep -q 'class="last-updated"' site/index.html
 
       # Files outside docs/ are linked with their GitHub URL, as the website cannot serve them;
-      # --strict only catches relative links to Markdown files
+      # --strict only catches relative links to Markdown files. docs/solid-2.0 is a copied reference,
+      # not part of the website (exclude_docs in mkdocs.yml), so it is left out
       - name: Check for links out of docs/
-        run: "! grep -rnE '\\]\\(\\.\\./' docs --include='*.md'"
+        run: "! grep -rnE '\\]\\(\\.\\./' docs --include='*.md' --exclude-dir=solid-2.0"
 
       # Every GitHub-style callout is a box; a paragraph starting with the marker means pymdownx.quotes is missing
       - name: Check the callouts

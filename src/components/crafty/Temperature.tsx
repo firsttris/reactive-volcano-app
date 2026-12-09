@@ -1,10 +1,9 @@
-import Power from "lucide-solid/icons/power";
-import TriangleAlert from "lucide-solid/icons/triangle-alert";
 import { Show } from "solid-js";
 import { Limits } from "../../devices/crafty/protocol";
 import { m } from "../../paraglide/messages";
 import { useCrafty } from "../../provider/CraftyProvider";
 import { isPlausibleTemp } from "../../utils/sessionHistory";
+import { Power, TriangleAlert } from "../icons";
 import { TemperatureChart } from "../TemperatureChart";
 import {
   OffsetStepper,

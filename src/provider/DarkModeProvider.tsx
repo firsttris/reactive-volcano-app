@@ -1,10 +1,10 @@
-import type { Accessor, JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { Accessor } from "solid-js";
 import {
   type Component,
   createContext,
   createSignal,
-  onCleanup,
-  onMount,
+  onSettled,
   useContext,
 } from "solid-js";
 
@@ -55,14 +55,14 @@ export const DarkModeProvider: Component<DarkModeProviderProps> = (props) => {
       ?.setAttribute("content", iOn ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
   };
 
-  onMount(() => {
+  onSettled(() => {
     const system = window.matchMedia("(prefers-color-scheme: dark)");
     apply(readStoredChoice() ?? system.matches);
     const followSystem = (event: MediaQueryListEvent) => {
       if (readStoredChoice() === undefined) apply(event.matches);
     };
     system.addEventListener("change", followSystem);
-    onCleanup(() => system.removeEventListener("change", followSystem));
+    return () => system.removeEventListener("change", followSystem);
   });
 
   /** The user's choice, kept from now on */
@@ -76,11 +76,9 @@ export const DarkModeProvider: Component<DarkModeProviderProps> = (props) => {
   };
 
   return (
-    <DarkModeContext.Provider
-      value={{ isDarkMode: isDarkMode, toggleDarkMode }}
-    >
+    <DarkModeContext value={{ isDarkMode: isDarkMode, toggleDarkMode }}>
       {props.children}
-    </DarkModeContext.Provider>
+    </DarkModeContext>
   );
 };
 

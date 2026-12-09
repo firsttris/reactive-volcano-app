@@ -1,7 +1,8 @@
 import * as DropdownMenuPrimitive from "@kobalte/core/dropdown-menu";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import type { Component, ValidComponent } from "solid-js";
-import { splitProps } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { omit } from "solid-js";
 import { cn } from "../../lib/utils";
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
@@ -21,9 +22,8 @@ type DropdownMenuContentProps<T extends ValidComponent = "div"> =
 const DropdownMenuContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuContentProps<T>>
 ) => {
-  const [local, others] = splitProps(props as DropdownMenuContentProps, [
-    "class",
-  ]);
+  const local = props as DropdownMenuContentProps;
+  const others = omit(local, "class");
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -45,7 +45,8 @@ type DropdownMenuItemProps<T extends ValidComponent = "div"> =
 const DropdownMenuItem = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, DropdownMenuItemProps<T>>
 ) => {
-  const [local, others] = splitProps(props as DropdownMenuItemProps, ["class"]);
+  const local = props as DropdownMenuItemProps;
+  const others = omit(local, "class");
   return (
     <DropdownMenuPrimitive.Item
       class={cn(
@@ -65,9 +66,8 @@ type DropdownMenuSeparatorProps<T extends ValidComponent = "hr"> =
 const DropdownMenuSeparator = <T extends ValidComponent = "hr">(
   props: PolymorphicProps<T, DropdownMenuSeparatorProps<T>>
 ) => {
-  const [local, others] = splitProps(props as DropdownMenuSeparatorProps, [
-    "class",
-  ]);
+  const local = props as DropdownMenuSeparatorProps;
+  const others = omit(local, "class");
   return (
     <DropdownMenuPrimitive.Separator
       class={cn("-mx-1 my-1 h-px border-none bg-border", local.class)}

@@ -178,8 +178,10 @@ writes immediately and awaits the write.
 
 - Route constants and typed builders live in `src/routes.ts` (`ROUTES`, `buildRoute`); components never
   hard-code paths.
-- The router's `base` comes from Vite's `BASE_URL`, so the same code runs at `/` and under
-  `/reactive-volcano-app/`.
+- The route tree is one `createRouter({ base, routes })` in `src/Router.tsx` (`@solidjs/router` 2). Its
+  `base` comes from Vite's `BASE_URL`, so the same code runs at `/` and under `/reactive-volcano-app/`.
+  The router does not add the base to a path starting with `/`, so `buildRoute` returns full paths
+  with the base for links and `navigate()`.
 - Device shells redirect to `/` when the connection is gone, so a reload on a device URL ends on the
   connect screen.
 - App-wide providers in `src/index.tsx`: `DarkModeProvider › ToastProvider › BluetoothProvider`.
@@ -202,11 +204,12 @@ Behaviour and file format from a user's view: [Workflows](workflows.md).
 
 ## UI
 
-- **SolidJS** with fine-grained reactivity: a notification updates one store field and re-renders only
+- **Solid 2.0** with fine-grained reactivity: a notification updates one store field and re-renders only
   the text nodes that read it. No virtual DOM, small bundle.
 - **Tailwind CSS 4** with design tokens as CSS variables in `src/css/main.css` (light and dark sets,
   orange primary), **solid-ui** components (`src/components/ui`, generated from the shadcn-style
-  registry, built on **Kobalte** for accessible primitives), **lucide-solid** icons imported per icon.
+  registry, built on **Kobalte** for accessible primitives), **Lucide** icons, only those listed in
+  `src/components/icons.tsx`.
 - **Fonts**: Geist and Geist Mono, bundled through Fontsource; no external font requests.
 - **Dark mode**: a class on `<html>`, set before first paint by an inline script in `index.html`
   (no flash), then managed by `DarkModeProvider`; follows `prefers-color-scheme` until the user picks.
@@ -236,11 +239,11 @@ picked up promptly. The Docker build writes `.gz` copies of all text files
 
 | | |
 |---|---|
-| Bundler | Vite 8 with `vite-plugin-solid`, `@tailwindcss/vite`, Paraglide plugin, PWA plugin |
+| Bundler | Vite 8 with `@solidjs/vite-plugin`, `@tailwindcss/vite`, Paraglide plugin, PWA plugin |
 | Legacy | `@vitejs/plugin-legacy` adds a fallback bundle for iOS ≥ 10 / Safari ≥ 10 (for Web Bluetooth browsers built on old WebKit) |
 | TypeScript | strict, checked with `tsc` before every build |
 | Builds | `bun run build` (base `/reactive-volcano-app/`, GitHub Pages), `bun run build:root` (base `/`, Docker) |
-| Container | multi-stage `Dockerfile`: `oven/bun:1.4.5-alpine` build, `nginxinc/nginx-unprivileged:1.30.6-alpine` runtime |
+| Container | multi-stage `Dockerfile`: `oven/bun:1.4.5-slim` build, `nginxinc/nginx-unprivileged:1.30.6-alpine` runtime |
 
 ## Design decisions
 

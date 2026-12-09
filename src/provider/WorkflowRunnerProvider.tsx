@@ -1,8 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import {
   createContext,
   createMemo,
   createSignal,
-  type JSX,
+  flush,
   useContext,
 } from "solid-js";
 import { useWakeLock } from "../hooks/utils/useWakeLock";
@@ -27,6 +28,8 @@ const createWorkflowRunner = () => {
 
   const start = async (workflowId: string) => {
     setRunningWorkflowId(workflowId);
+    // The scheduler reads the steps through runningWorkflow right away
+    flush();
     await scheduler.startWorkflow();
   };
 
@@ -58,9 +61,9 @@ const WorkflowRunnerContext = createContext<WorkflowRunner>();
  * keeps going while its steps are being edited.
  */
 export const WorkflowRunnerProvider = (props: { children: JSX.Element }) => (
-  <WorkflowRunnerContext.Provider value={createWorkflowRunner()}>
+  <WorkflowRunnerContext value={createWorkflowRunner()}>
     {props.children}
-  </WorkflowRunnerContext.Provider>
+  </WorkflowRunnerContext>
 );
 
 export const useWorkflowRunner = () => {

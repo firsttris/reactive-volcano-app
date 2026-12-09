@@ -1,10 +1,5 @@
-import {
-  type Accessor,
-  createContext,
-  createMemo,
-  type JSX,
-  useContext,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Accessor, createContext, createMemo, useContext } from "solid-js";
 import { useIndexedDB } from "../hooks/utils/useIndexedDB";
 import {
   addSession,
@@ -27,7 +22,7 @@ export const HistoryProvider = (props: { children: JSX.Element }) => {
   const [stored, setSessions] = useIndexedDB<Session[]>(STORAGE_KEY, []);
   const sessions = createMemo(() => stored().map(sanitizeSession));
   return (
-    <HistoryContext.Provider
+    <HistoryContext
       value={{
         sessions,
         add: (session) => setSessions((prev) => addSession(prev, session)),
@@ -35,7 +30,7 @@ export const HistoryProvider = (props: { children: JSX.Element }) => {
       }}
     >
       {props.children}
-    </HistoryContext.Provider>
+    </HistoryContext>
   );
 };
 

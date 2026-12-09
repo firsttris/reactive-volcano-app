@@ -1,5 +1,6 @@
-import { A, useMatch } from "@solidjs/router";
-import { type Component, For, type JSX } from "solid-js";
+import { useMatch } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { type Component, For } from "solid-js";
 import { cn } from "../lib/utils";
 import { AppHeader } from "./AppHeader";
 
@@ -16,10 +17,10 @@ const NavTabLink = (props: { tab: NavTab }) => {
     (path) => useMatch(() => path)
   );
   const isActive = () => matches.some((match) => !!match());
+  // The router sets aria-current="page" on links to the current page itself
   return (
-    <A
+    <a
       href={props.tab.href}
-      aria-current={isActive() ? "page" : undefined}
       class={cn(
         "flex flex-col items-center gap-1 rounded-xl py-1.5 font-medium text-[11px] text-muted-foreground transition-colors hover:text-foreground",
         isActive() && "font-semibold text-primary hover:text-primary"
@@ -27,7 +28,7 @@ const NavTabLink = (props: { tab: NavTab }) => {
     >
       <props.tab.icon class="size-[22px]" />
       {props.tab.label}
-    </A>
+    </a>
   );
 };
 

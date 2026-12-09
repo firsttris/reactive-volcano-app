@@ -1,11 +1,4 @@
 import { useNavigate } from "@solidjs/router";
-import Bluetooth from "lucide-solid/icons/bluetooth";
-import ChevronDown from "lucide-solid/icons/chevron-down";
-import CircleHelp from "lucide-solid/icons/circle-question-mark";
-import Copy from "lucide-solid/icons/copy";
-import ExternalLink from "lucide-solid/icons/external-link";
-import ListIcon from "lucide-solid/icons/list";
-import TriangleAlert from "lucide-solid/icons/triangle-alert";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages";
@@ -14,6 +7,15 @@ import { buildRoute } from "../routes";
 import { ConnectionState, DeviceType } from "../utils/uuids";
 import { decodeWorkflow, getPendingWorkflowCode } from "../utils/workflowShare";
 import { deviceLabel, ThemeToggle } from "./AppHeader";
+import {
+  Bluetooth,
+  ChevronDown,
+  CircleQuestionMark as CircleHelp,
+  Copy,
+  ExternalLink,
+  List as ListIcon,
+  TriangleAlert,
+} from "./icons";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -158,10 +160,10 @@ export const Connect = () => {
   };
 
   // Navigate to device-specific route when connected
-  createEffect(() => {
-    if (isConnected()) {
-      const device = deviceInfo();
-      switch (device.type) {
+  createEffect(
+    () => (isConnected() ? deviceInfo().type : undefined),
+    (type) => {
+      switch (type) {
         case DeviceType.VOLCANO:
           navigate(buildRoute.volcanoRoot());
           break;
@@ -173,11 +175,11 @@ export const Connect = () => {
           navigate(buildRoute.craftyRoot());
           break;
         default:
-          // Stay on connect page if device type is unknown
+          // Stay on connect page if not connected or the type is unknown
           break;
       }
     }
-  });
+  );
 
   return (
     <div class="relative flex min-h-dvh flex-col overflow-hidden">

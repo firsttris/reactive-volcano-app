@@ -1,11 +1,14 @@
 import { type RouteSectionProps, useNavigate } from "@solidjs/router";
-import MapPin from "lucide-solid/icons/map-pin";
-import History from "lucide-solid/icons/rotate-ccw-clock";
-import SlidersHorizontal from "lucide-solid/icons/sliders-horizontal";
-import Thermometer from "lucide-solid/icons/thermometer";
-import { type Component, createEffect, type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, createEffect, Show } from "solid-js";
 import { BatteryChip } from "../components/BatteryChip";
 import { DeviceShell } from "../components/DeviceShell";
+import {
+  RotateCcwClock as History,
+  MapPin,
+  SlidersHorizontal,
+  Thermometer,
+} from "../components/icons";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
 import { Temperature } from "../components/veazy-venty/Temperature";
@@ -96,8 +99,7 @@ export const VentyVeazyShell = (props: RouteSectionProps) => {
 
   // Redirect to connect page if not connected (the provider renders nothing
   // without a connected device, so this must live outside of it)
-  createEffect(() => {
-    const state = connectionState();
+  createEffect(connectionState, (state) => {
     if (
       state === ConnectionState.NOT_CONNECTED ||
       state === ConnectionState.RECONNECTING ||

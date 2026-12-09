@@ -1,15 +1,13 @@
 import { useNavigate, useParams } from "@solidjs/router";
-import Check from "lucide-solid/icons/check";
-import Pencil from "lucide-solid/icons/pencil";
-import Plus from "lucide-solid/icons/plus";
-import Trash2 from "lucide-solid/icons/trash";
-import { For, type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
 import { useVolcano } from "../../../provider/VolcanoProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
 import { buildRoute } from "../../../routes";
 import { formatTemperature } from "../../../utils/bluetoothUtils";
+import { Check, Pencil, Plus, Trash as Trash2 } from "../../icons";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { EditorHeader } from "./EditorHeader";

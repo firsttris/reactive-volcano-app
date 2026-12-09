@@ -30,7 +30,7 @@ export const useWorkflow = () => {
       name: m.workflow_newName(),
       workflowSteps: [],
     };
-    setWorkflowList([...workflowList(), newWorkflow]);
+    setWorkflowList((list) => [...list, newWorkflow]);
     setSelectedWorkflowId(newWorkflow.id);
   };
 
@@ -301,7 +301,7 @@ export const useWorkflow = () => {
           if (!workflow) throw new Error("Invalid workflow file");
           const newWorkflow = withFreshIds(workflow);
 
-          setWorkflowList([...workflowList(), newWorkflow]);
+          setWorkflowList((list) => [...list, newWorkflow]);
           resolve();
         } catch (error) {
           reject(error);
@@ -314,7 +314,7 @@ export const useWorkflow = () => {
 
   /** Adds a workflow from a share link with fresh ids */
   const addSharedWorkflow = (shared: SharedWorkflow) => {
-    setWorkflowList([...workflowList(), withFreshIds(shared)]);
+    setWorkflowList((list) => [...list, withFreshIds(shared)]);
   };
 
   const exportAllWorkflows = () => {

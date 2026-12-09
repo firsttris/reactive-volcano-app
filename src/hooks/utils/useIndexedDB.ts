@@ -1,4 +1,4 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onSettled, untrack } from "solid-js";
 
 // IndexedDB setup (shared across the app)
 const DB_NAME = "VolcanoWorkflowDB";
@@ -73,7 +73,11 @@ type Update<T> = T | ((prev: T) => T);
  * @returns A getter and a setter, like a signal.
  */
 export const useIndexedDB = <T>(key: string, defaultValue: T) => {
-  const [value, setValue] = createSignal<T>(defaultValue);
+  // A function as value would be taken for a derived signal; stored values are data
+  const [value, setValue] = createSignal<T>(
+    // biome-ignore lint/complexity/noBannedTypes: createSignal's own overload excludes exactly Function
+    defaultValue as Exclude<T, Function>
+  );
   let loaded = false;
   const pending: ((prev: T) => T)[] = [];
 
@@ -91,23 +95,26 @@ export const useIndexedDB = <T>(key: string, defaultValue: T) => {
     return result;
   };
 
-  onMount(async () => {
+  const load = async () => {
     try {
       const stored = await loadFromDB<T>(key);
+      // Reads only see a write after the next flush, so keep the value at hand
+      let current = untrack(value);
       if (stored !== null) {
-        const merged = pending.reduce<T>(
-          (prev, update) => update(prev),
-          stored
-        );
+        current = pending.reduce<T>((prev, update) => update(prev), stored);
+        const merged = current;
         setValue((() => merged) as Parameters<typeof setValue>[0]);
       }
-      if (pending.length > 0) persist(value());
+      if (pending.length > 0) persist(current);
     } catch (error) {
       console.error(`Error loading ${key} from IndexedDB:`, error);
     } finally {
       loaded = true;
       pending.length = 0;
     }
+  };
+  onSettled(() => {
+    void load();
   });
 
   return [value, set] as const;

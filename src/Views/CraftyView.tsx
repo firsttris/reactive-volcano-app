@@ -1,14 +1,17 @@
 import { type RouteSectionProps, useNavigate } from "@solidjs/router";
-import ChevronRight from "lucide-solid/icons/chevron-right";
-import MapPin from "lucide-solid/icons/map-pin";
-import History from "lucide-solid/icons/rotate-ccw-clock";
-import SlidersHorizontal from "lucide-solid/icons/sliders-horizontal";
-import Thermometer from "lucide-solid/icons/thermometer";
-import { type Component, createEffect, type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, createEffect, Show } from "solid-js";
 import { BatteryChip } from "../components/BatteryChip";
 import { ShutdownTime } from "../components/crafty/ShutdownTime";
 import { Temperature } from "../components/crafty/Temperature";
 import { DeviceShell } from "../components/DeviceShell";
+import {
+  ChevronRight,
+  RotateCcwClock as History,
+  MapPin,
+  SlidersHorizontal,
+  Thermometer,
+} from "../components/icons";
 import { m } from "../paraglide/messages";
 import { useBluetooth } from "../provider/BluetoothProvider";
 import { CraftyProvider, useCrafty } from "../provider/CraftyProvider";
@@ -78,8 +81,7 @@ export const CraftyShell = (props: RouteSectionProps) => {
 
   // Redirect to connect page if not connected (the provider renders nothing
   // without a connected device, so this must live outside of it)
-  createEffect(() => {
-    const state = connectionState();
+  createEffect(connectionState, (state) => {
     if (
       state === ConnectionState.NOT_CONNECTED ||
       state === ConnectionState.RECONNECTING ||

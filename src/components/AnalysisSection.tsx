@@ -1,7 +1,3 @@
-import Activity from "lucide-solid/icons/activity";
-import CircleCheck from "lucide-solid/icons/circle-check";
-import LoaderCircle from "lucide-solid/icons/loader-circle";
-import TriangleAlert from "lucide-solid/icons/triangle-alert";
 import {
   type Component,
   createSignal,
@@ -12,6 +8,7 @@ import {
 } from "solid-js";
 import type { AnalysisResult } from "../devices/shared/analysis";
 import { m } from "../paraglide/messages";
+import { Activity, CircleCheck, LoaderCircle, TriangleAlert } from "./icons";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { Button } from "./ui/button";
 

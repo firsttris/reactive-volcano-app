@@ -1,9 +1,8 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   createContext,
   createEffect,
   createSignal,
-  onCleanup,
   useContext,
 } from "solid-js";
 import { type CraftyDriver, connectCrafty } from "../devices/crafty/driver";
@@ -165,12 +164,13 @@ const createBluetoothMethods = () => {
 
   // A device the browser still has permission for (getDevices, Chrome only)
   const [knownDevice, setKnownDevice] = createSignal<BluetoothDevice>();
-  const [rememberedDevice, setRememberedDevice] = createSignal(
-    readRememberedDevice()
-  );
+  const rememberedAtStart = readRememberedDevice();
+  const [rememberedDevice, setRememberedDevice] =
+    createSignal(rememberedAtStart);
 
+  // On start only; connecting a device sets knownDevice itself
   const findKnownDevice = async () => {
-    const remembered = rememberedDevice();
+    const remembered = rememberedAtStart;
     if (!remembered || typeof navigator.bluetooth?.getDevices !== "function") {
       return;
     }
@@ -186,17 +186,24 @@ const createBluetoothMethods = () => {
   // Whether the last used device advertises nearby. Only known where the
   // browser can watch advertisements, and only while nothing is connected.
   const [knownDeviceInRange, setKnownDeviceInRange] = createSignal(false);
-  createEffect(() => {
-    const known = knownDevice();
-    const state = connectionState();
-    const idle =
-      state === ConnectionState.NOT_CONNECTED ||
-      state === ConnectionState.CONNECTION_FAILED;
-    if (!known || !idle || !supportsAdvertisementWatching(known)) return;
-    // It may have left since it was last seen
-    setKnownDeviceInRange(false);
-    onCleanup(watchPresence(known, () => setKnownDeviceInRange(true)));
-  });
+  createEffect(
+    () => {
+      const known = knownDevice();
+      const state = connectionState();
+      const idle =
+        state === ConnectionState.NOT_CONNECTED ||
+        state === ConnectionState.CONNECTION_FAILED;
+      return known && idle && supportsAdvertisementWatching(known)
+        ? known
+        : undefined;
+    },
+    (known) => {
+      if (!known) return;
+      // It may have left since it was last seen
+      setKnownDeviceInRange(false);
+      return watchPresence(known, () => setKnownDeviceInRange(true));
+    }
+  );
 
   // One driver per device type; the device providers subscribe to them
   const [volcanoDriver, setVolcanoDriver] = createSignal<VolcanoDriver>();
@@ -577,11 +584,7 @@ const createBluetoothMethods = () => {
 export const BluetoothProvider = (props: BluetoothProviderProps) => {
   const methods = createBluetoothMethods();
 
-  return (
-    <BluetoothContext.Provider value={methods}>
-      {props.children}
-    </BluetoothContext.Provider>
-  );
+  return <BluetoothContext value={methods}>{props.children}</BluetoothContext>;
 };
 
 export const useBluetooth = () => {

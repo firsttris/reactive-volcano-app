@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createContext, useContext } from "solid-js";
 import { useWorkflow } from "../hooks/volcano/useWorkflow";
 
@@ -9,11 +9,7 @@ const WorkflowContext = createContext<WorkflowContextType>();
 /** Stored Volcano workflows (IndexedDB); independent of the Bluetooth device */
 export const WorkflowProvider = (props: { children: JSX.Element }) => {
   const workflow = useWorkflow();
-  return (
-    <WorkflowContext.Provider value={workflow}>
-      {props.children}
-    </WorkflowContext.Provider>
-  );
+  return <WorkflowContext value={workflow}>{props.children}</WorkflowContext>;
 };
 
 export const useWorkflowContext = () => {

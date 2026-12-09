@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createContext, Show, useContext } from "solid-js";
 import type { VentyVeazyDriver } from "../devices/ventyVeazy/driver";
 import {
@@ -18,11 +18,7 @@ const VentyVeazyStoreProvider = (props: {
   const store = createVentyVeazyStore(props.driver, (error) =>
     reportStartFailure(props.driver, error)
   );
-  return (
-    <VentyVeazyContext.Provider value={store}>
-      {props.children}
-    </VentyVeazyContext.Provider>
-  );
+  return <VentyVeazyContext value={store}>{props.children}</VentyVeazyContext>;
 };
 
 /** Renders its children only while a Venty/Veazy is connected */

@@ -1,8 +1,4 @@
-import Download from "lucide-solid/icons/download";
-import FileUp from "lucide-solid/icons/file-up";
-import Plus from "lucide-solid/icons/plus";
-import Upload from "lucide-solid/icons/upload";
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
@@ -13,6 +9,7 @@ import {
   type SharedWorkflow,
 } from "../../../utils/workflowShare";
 import { PageTitle } from "../../DeviceShell";
+import { Download, FileUp, Plus, Upload } from "../../icons";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -68,7 +65,7 @@ export const WorkFlowSection = () => {
 
   // A workflow from a share link waits for confirmation here
   const [sharedWorkflow, setSharedWorkflow] = createSignal<SharedWorkflow>();
-  onMount(() => {
+  onSettled(() => {
     const code = getPendingWorkflowCode();
     if (!code) return;
     const shared = decodeWorkflow(code);

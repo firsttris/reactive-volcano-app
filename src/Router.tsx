@@ -1,9 +1,9 @@
-import { Route, Router, type RouteSectionProps } from "@solidjs/router";
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
 import { type Component, lazy } from "solid-js";
 import { Connect } from "./components/Connect";
 import { DeviceRouter } from "./components/DeviceRouter";
 import { Layout } from "./components/Layout";
-import { ROUTES } from "./routes";
+import { BASE_PATH, ROUTES } from "./routes";
 
 /**
  * Device pages load on demand, so the connect screen does not wait for code
@@ -36,82 +36,99 @@ const CraftyView = page(crafty, "CraftyView");
 const CraftySettingsView = page(crafty, "CraftySettingsView");
 const HistoryView = page(history, "HistoryView");
 
-export const Routes = () => {
-  // Vite's BASE_URL has a trailing slash ("/reactive-volcano-app/"), which the
-  // router would turn into "//connect" and then fail to match any route.
-  const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+// Vite's BASE_URL has a trailing slash ("/reactive-volcano-app/"), which the
+// router would turn into "//connect" and then fail to match any route.
+const base = BASE_PATH || undefined;
 
-  return (
-    <Router base={base || undefined}>
-      <Route path={ROUTES.ROOT} component={Layout}>
-        {/* Auto-navigation based on connected device */}
-        <Route path={ROUTES.ROOT} component={DeviceRouter} />
+/** The whole route tree; a parent with a component wraps its children */
+const Router = createRouter({
+  base,
+  routes: [
+    {
+      path: ROUTES.ROOT,
+      component: Layout,
+      children: [
+        // Auto-navigation based on connected device
+        { path: ROUTES.ROOT, component: DeviceRouter },
+        // Connection screen when no device is connected
+        { path: ROUTES.CONNECT, component: Connect },
+        // Device-specific views
+        {
+          path: ROUTES.DEVICE.BASE,
+          children: [
+            // Volcano device routes, all wrapped with the Volcano providers
+            {
+              path: ROUTES.DEVICE.VOLCANO.BASE,
+              component: WorkflowWrapper,
+              children: [
+                { path: ROUTES.DEVICE.VOLCANO.ROOT, component: VolcanoView },
+                {
+                  path: ROUTES.DEVICE.VOLCANO.WORKFLOWS,
+                  component: WorkFlowSection,
+                },
+                {
+                  path: ROUTES.DEVICE.VOLCANO.HISTORY,
+                  component: HistoryView,
+                },
+                {
+                  path: ROUTES.DEVICE.VOLCANO.SETTINGS,
+                  component: VolcanoSettingsView,
+                },
+                {
+                  path: ROUTES.DEVICE.VOLCANO.WORKFLOW.BASE,
+                  children: [
+                    {
+                      path: ROUTES.DEVICE.VOLCANO.WORKFLOW.LIST,
+                      component: WorkflowList,
+                    },
+                    {
+                      path: ROUTES.DEVICE.VOLCANO.WORKFLOW.FORM,
+                      component: WorkflowForm,
+                    },
+                  ],
+                },
+              ],
+            },
+            // Venty/Veazy device routes
+            {
+              path: ROUTES.DEVICE.VENTY_VEAZY.BASE,
+              component: VentyVeazyShell,
+              children: [
+                {
+                  path: ROUTES.DEVICE.VENTY_VEAZY.ROOT,
+                  component: VentyVeazyView,
+                },
+                {
+                  path: ROUTES.DEVICE.VENTY_VEAZY.HISTORY,
+                  component: HistoryView,
+                },
+                {
+                  path: ROUTES.DEVICE.VENTY_VEAZY.SETTINGS,
+                  component: VentyVeazySettingsView,
+                },
+              ],
+            },
+            // Crafty device routes
+            {
+              path: ROUTES.DEVICE.CRAFTY.BASE,
+              component: CraftyShell,
+              children: [
+                { path: ROUTES.DEVICE.CRAFTY.ROOT, component: CraftyView },
+                {
+                  path: ROUTES.DEVICE.CRAFTY.HISTORY,
+                  component: HistoryView,
+                },
+                {
+                  path: ROUTES.DEVICE.CRAFTY.SETTINGS,
+                  component: CraftySettingsView,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+});
 
-        {/* Connection screen when no device is connected */}
-        <Route path={ROUTES.CONNECT} component={Connect} />
-
-        {/* Device-specific views */}
-        <Route path={ROUTES.DEVICE.BASE}>
-          {/* Volcano device routes - all wrapped with VolcanoDeviceProvider */}
-          <Route path={ROUTES.DEVICE.VOLCANO.BASE} component={WorkflowWrapper}>
-            <Route path={ROUTES.DEVICE.VOLCANO.ROOT} component={VolcanoView} />
-            <Route
-              path={ROUTES.DEVICE.VOLCANO.WORKFLOWS}
-              component={WorkFlowSection}
-            />
-            <Route
-              path={ROUTES.DEVICE.VOLCANO.HISTORY}
-              component={HistoryView}
-            />
-            <Route
-              path={ROUTES.DEVICE.VOLCANO.SETTINGS}
-              component={VolcanoSettingsView}
-            />
-            <Route path={ROUTES.DEVICE.VOLCANO.WORKFLOW.BASE}>
-              <Route
-                path={ROUTES.DEVICE.VOLCANO.WORKFLOW.LIST}
-                component={WorkflowList}
-              />
-              <Route
-                path={ROUTES.DEVICE.VOLCANO.WORKFLOW.FORM}
-                component={WorkflowForm}
-              />
-            </Route>
-          </Route>
-
-          {/* Venty/Veazy device routes */}
-          <Route
-            path={ROUTES.DEVICE.VENTY_VEAZY.BASE}
-            component={VentyVeazyShell}
-          >
-            <Route
-              path={ROUTES.DEVICE.VENTY_VEAZY.ROOT}
-              component={VentyVeazyView}
-            />
-            <Route
-              path={ROUTES.DEVICE.VENTY_VEAZY.HISTORY}
-              component={HistoryView}
-            />
-            <Route
-              path={ROUTES.DEVICE.VENTY_VEAZY.SETTINGS}
-              component={VentyVeazySettingsView}
-            />
-          </Route>
-
-          {/* Crafty device routes */}
-          <Route path={ROUTES.DEVICE.CRAFTY.BASE} component={CraftyShell}>
-            <Route path={ROUTES.DEVICE.CRAFTY.ROOT} component={CraftyView} />
-            <Route
-              path={ROUTES.DEVICE.CRAFTY.HISTORY}
-              component={HistoryView}
-            />
-            <Route
-              path={ROUTES.DEVICE.CRAFTY.SETTINGS}
-              component={CraftySettingsView}
-            />
-          </Route>
-        </Route>
-      </Route>
-    </Router>
-  );
-};
+export const Routes = () => <Router>{(props) => props.children}</Router>;

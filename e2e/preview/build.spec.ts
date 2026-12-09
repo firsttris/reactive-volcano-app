@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../helpers/fixtures";
 
 test.describe("Produktions-Build unter dem Pages-Pfad", () => {
   test("sollte einen Deep-Link nach dem Neuladen öffnen", async ({ page }) => {
@@ -34,5 +34,34 @@ test.describe("Produktions-Build unter dem Pages-Pfad", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("sollte Links und Navigation unter dem Pfad halten", async ({
+    page,
+    bluetoothDevice,
+  }) => {
+    await bluetoothDevice("VOLCANO");
+    await page.goto("./");
+    await page.locator('button:has-text("Connect")').first().click();
+    await expect(page).toHaveURL(/\/reactive-volcano-app\/device\/volcano$/);
+
+    await page.getByRole("link", { name: "Workflows" }).click();
+    await expect(page).toHaveURL(
+      /\/reactive-volcano-app\/device\/volcano\/workflows$/
+    );
+    await expect(page.getByRole("link", { name: "Workflows" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+
+    await page.getByRole("button", { name: "More actions" }).first().click();
+    await page.getByRole("menuitem", { name: "Edit Workflow Steps" }).click();
+    await expect(page).toHaveURL(
+      /\/reactive-volcano-app\/device\/volcano\/workflow\/list\//
+    );
+    // The editor still highlights the Workflows tab
+    await expect(page.getByRole("link", { name: "Workflows" })).toHaveClass(
+      /text-primary/
+    );
   });
 });

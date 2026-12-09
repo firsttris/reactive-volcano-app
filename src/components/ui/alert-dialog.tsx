@@ -1,8 +1,9 @@
 import * as AlertDialogPrimitive from "@kobalte/core/alert-dialog";
 import { useDialogContext } from "@kobalte/core/dialog";
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
-import type { Component, ComponentProps, JSX, ValidComponent } from "solid-js";
-import { splitProps } from "solid-js";
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { omit } from "solid-js";
 import { cn } from "../../lib/utils";
 import { Button, type ButtonProps } from "./button";
 
@@ -17,7 +18,8 @@ const AlertDialogClose = (
   props: ButtonProps & { onClick?: (event: MouseEvent) => void }
 ) => {
   const dialog = useDialogContext();
-  const [local, others] = splitProps(props, ["onClick"]);
+  const local = props;
+  const others = omit(local, "onClick");
   return (
     <Button
       {...others}
@@ -38,10 +40,8 @@ type AlertDialogContentProps<T extends ValidComponent = "div"> =
 const AlertDialogContent = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, AlertDialogContentProps<T>>
 ) => {
-  const [local, others] = splitProps(props as AlertDialogContentProps, [
-    "class",
-    "children",
-  ]);
+  const local = props as AlertDialogContentProps;
+  const others = omit(local, "class", "children");
   return (
     <AlertDialogPortal>
       <AlertDialogPrimitive.Overlay class="data-[closed]:fade-out-0 data-[expanded]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[closed]:animate-out data-[expanded]:animate-in" />
@@ -61,12 +61,14 @@ const AlertDialogContent = <T extends ValidComponent = "div">(
 };
 
 const AlertDialogHeader: Component<ComponentProps<"div">> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
+  const local = props;
+  const others = omit(local, "class");
   return <div class={cn("flex flex-col gap-2", local.class)} {...others} />;
 };
 
 const AlertDialogFooter: Component<ComponentProps<"div">> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
+  const local = props;
+  const others = omit(local, "class");
   return (
     <div
       class={cn(
@@ -86,7 +88,8 @@ type AlertDialogTitleProps<T extends ValidComponent = "h2"> =
 const AlertDialogTitle = <T extends ValidComponent = "h2">(
   props: PolymorphicProps<T, AlertDialogTitleProps<T>>
 ) => {
-  const [local, others] = splitProps(props as AlertDialogTitleProps, ["class"]);
+  const local = props as AlertDialogTitleProps;
+  const others = omit(local, "class");
   return (
     <AlertDialogPrimitive.Title
       class={cn("font-semibold text-lg tracking-tight", local.class)}
@@ -103,9 +106,8 @@ type AlertDialogDescriptionProps<T extends ValidComponent = "p"> =
 const AlertDialogDescription = <T extends ValidComponent = "p">(
   props: PolymorphicProps<T, AlertDialogDescriptionProps<T>>
 ) => {
-  const [local, others] = splitProps(props as AlertDialogDescriptionProps, [
-    "class",
-  ]);
+  const local = props as AlertDialogDescriptionProps;
+  const others = omit(local, "class");
   return (
     <AlertDialogPrimitive.Description
       class={cn("text-muted-foreground text-sm leading-relaxed", local.class)}

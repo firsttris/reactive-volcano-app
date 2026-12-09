@@ -1,14 +1,17 @@
-import Bluetooth from "lucide-solid/icons/bluetooth";
-import BluetoothOff from "lucide-solid/icons/bluetooth-off";
-import LoaderCircle from "lucide-solid/icons/loader-circle";
-import Moon from "lucide-solid/icons/moon";
-import Power from "lucide-solid/icons/power";
-import Sun from "lucide-solid/icons/sun";
-import { type JSX, Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Match, Show, Switch } from "solid-js";
 import { m } from "../paraglide/messages";
 import { type DeviceInfo, useBluetooth } from "../provider/BluetoothProvider";
 import { useDarkMode } from "../provider/DarkModeProvider";
 import { ConnectionState, DeviceType } from "../utils/uuids";
+import {
+  Bluetooth,
+  BluetoothOff,
+  LoaderCircle,
+  Moon,
+  Power,
+  Sun,
+} from "./icons";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -39,7 +42,7 @@ export const ThemeToggle = () => {
       size="icon"
       class="text-muted-foreground"
       aria-label={m.settings_darkMode()}
-      aria-pressed={isDarkMode()}
+      aria-pressed={isDarkMode() ? "true" : "false"}
       onClick={() => toggleDarkMode(!isDarkMode())}
     >
       <Show when={isDarkMode()} fallback={<Moon />}>

@@ -6,6 +6,18 @@
  */
 
 /**
+ * The path the app is served under, without trailing slash: "" at the root,
+ * "/reactive-volcano-app" on GitHub Pages (Vite's BASE_URL).
+ */
+export const BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
+/**
+ * A path of the app as a full path. The router takes a path that starts with
+ * "/" as it is, without adding its base, so every link and navigate() needs it.
+ */
+const withBase = <P extends string>(path: P) => `${BASE_PATH}${path}` as const;
+
+/**
  * Route path constants for Router configuration
  * These use relative paths for nested routes in SolidJS Router
  */
@@ -46,37 +58,37 @@ export const ROUTES = {
 
 /**
  * Type-safe route builder functions for navigation
- * These return absolute paths for use with navigate()
+ * These return full paths, with the base, for links and navigate()
  */
 export const buildRoute = {
   /**
    * Build a route to the Volcano device main view
    */
-  volcanoRoot: () => "/device/volcano" as const,
+  volcanoRoot: () => withBase("/device/volcano"),
 
   /**
    * Build a route to the Volcano workflow overview
    */
-  volcanoWorkflows: () => "/device/volcano/workflows" as const,
+  volcanoWorkflows: () => withBase("/device/volcano/workflows"),
 
   /**
    * Build a route to the Volcano settings
    */
-  volcanoSettings: () => "/device/volcano/settings" as const,
+  volcanoSettings: () => withBase("/device/volcano/settings"),
 
   /**
    * Build a route to the session history of a device
    */
-  volcanoHistory: () => "/device/volcano/history" as const,
-  ventyVeazyHistory: () => "/device/venty-veazy/history" as const,
-  craftyHistory: () => "/device/crafty/history" as const,
+  volcanoHistory: () => withBase("/device/volcano/history"),
+  ventyVeazyHistory: () => withBase("/device/venty-veazy/history"),
+  craftyHistory: () => withBase("/device/crafty/history"),
 
   /**
    * Build a route to the workflow list for a specific workflow
    * @param workflowListId - The ID of the workflow list to display
    */
   workflowList: (workflowListId: string) =>
-    `/device/volcano/workflow/list/${workflowListId}`,
+    withBase(`/device/volcano/workflow/list/${workflowListId}`),
 
   /**
    * Build a route to edit a specific workflow step
@@ -84,35 +96,42 @@ export const buildRoute = {
    * @param workflowStepId - The ID of the workflow step to edit
    */
   workflowForm: (workflowListId: string, workflowStepId: string) =>
-    `/device/volcano/workflow/form/${workflowListId}/${workflowStepId}`,
+    withBase(
+      `/device/volcano/workflow/form/${workflowListId}/${workflowStepId}`
+    ),
 
   /**
    * Build a route to the Venty/Veazy device view
    */
-  ventyVeazyRoot: () => "/device/venty-veazy" as const,
+  ventyVeazyRoot: () => withBase("/device/venty-veazy"),
 
   /**
    * Build a route to the Venty/Veazy settings
    */
-  ventyVeazySettings: () => "/device/venty-veazy/settings" as const,
+  ventyVeazySettings: () => withBase("/device/venty-veazy/settings"),
 
   /**
    * Build a route to the Crafty device view
    */
-  craftyRoot: () => "/device/crafty" as const,
+  craftyRoot: () => withBase("/device/crafty"),
 
   /**
    * Build a route to the Crafty settings
    */
-  craftySettings: () => "/device/crafty/settings" as const,
+  craftySettings: () => withBase("/device/crafty/settings"),
 
   /**
    * Build a route to the connection screen
    */
-  connect: () => "/connect" as const,
+  connect: () => withBase("/connect"),
 
   /**
    * Build a route to the root/home screen
    */
-  root: () => "/" as const,
+  root: () => withBase("/"),
+
+  /**
+   * Any path of the app as a full path, e.g. a route pattern for useMatch
+   */
+  path: (path: string) => withBase(path),
 } as const;

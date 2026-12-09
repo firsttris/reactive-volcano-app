@@ -1,9 +1,12 @@
-import Download from "lucide-solid/icons/download";
-import Ellipsis from "lucide-solid/icons/ellipsis";
-import History from "lucide-solid/icons/rotate-ccw-clock";
-import Trash from "lucide-solid/icons/trash";
-import { createMemo, createSignal, For, type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { PageTitle } from "../components/DeviceShell";
+import {
+  Download,
+  Ellipsis,
+  RotateCcwClock as History,
+  Trash,
+} from "../components/icons";
 import {
   AlertDialog,
   AlertDialogClose,
