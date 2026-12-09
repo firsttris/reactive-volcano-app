@@ -18,7 +18,7 @@
       customType: "regex",
       managerFilePatterns: ["/^docs/(architecture|self-hosting)\\.md$/"],
       matchStrings: [
-        "`(?<depName>oven/bun):(?<currentValue>\\d+\\.\\d+\\.\\d+-alpine)`",
+        "`(?<depName>oven/bun):(?<currentValue>\\d+\\.\\d+\\.\\d+-slim)`",
         "`(?<depName>nginxinc/nginx-unprivileged):(?<currentValue>\\d+\\.\\d+\\.\\d+-alpine)`",
       ],
       datasourceTemplate: "docker",
@@ -50,7 +50,7 @@
       groupName: "Bun",
       sourceUrl: "https://github.com/oven-sh/bun",
       prBodyNotes: [
-        "`packageManager` in package.json is the Bun of every CI job (`bun-version-file` of setup-bun, and `npm install --global bun@…` in the Playwright image), and the image's build stage (`oven/bun:<version>-alpine`) and the image named in docs/architecture.md and docs/self-hosting.md move with it. Bun installs the packages (`bun.lock`), runs the scripts, Vite and Vitest (`bun --bun`) and Playwright's test runner (`bun --bun playwright test`). Check the build, E2E and Docker build jobs, read the release notes for `bun install` and `bun run`, and run `bun install` locally if `bun.lock` changes.",
+        "`packageManager` in package.json is the Bun of every CI job (`bun-version-file` of setup-bun, and `npm install --global bun@…` in the Playwright image), and the image's build stage (`oven/bun:<version>-slim`, Debian: the Solid compiler has no musl build) and the image named in docs/architecture.md and docs/self-hosting.md move with it. Bun installs the packages (`bun.lock`), runs the scripts, Vite and Vitest (`bun --bun`) and Playwright's test runner (`bun --bun playwright test`). Check the build, E2E and Docker build jobs, read the release notes for `bun install` and `bun run`, and run `bun install` locally if `bun.lock` changes.",
       ],
       schedule: ["at any time"],
       automerge: false,
