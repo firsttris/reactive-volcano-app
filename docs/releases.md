@@ -19,11 +19,11 @@ next to the app on GitHub Pages.
 | | |
 |---|---|
 | URL | https://firsttris.github.io/reactive-volcano-app/ |
-| Workflow | [`.github/workflows/build.yml`](../.github/workflows/build.yml) |
+| Workflow | [`.github/workflows/build.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/.github/workflows/build.yml) |
 | Trigger | push to `main` (except changes to the README files, `CONTRIBUTING.md` or `LICENSE` only), or by hand; pull requests run the checks without deploying |
 | Build | `bun run build` with base `/reactive-volcano-app/` |
 | SPA fallback | `dist/index.html` is copied to `dist/404.html`, so deep links survive a reload |
-| Documentation | https://firsttris.github.io/reactive-volcano-app/docs/, built from `docs/` with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) (`mkdocs.yml`) and copied to `dist/docs/` before the deployment |
+| Documentation | https://firsttris.github.io/reactive-volcano-app/docs/, built from `docs/` with [Zensical](https://zensical.org) (`mkdocs.yml`) and copied to `dist/docs/` before the deployment |
 
 Unit and end-to-end tests and the documentation build must pass before the deployment runs
 ([Continuous integration](testing.md#continuous-integration)). Users receive the new version through the
@@ -31,9 +31,8 @@ service worker the next time they open the app. The service worker leaves `/docs
 (`navigateFallbackDenylist` in `vite.config.ts`), so the documentation is served as it is, not as the app.
 
 The documentation website needs no setup beyond the Pages source *GitHub Actions*, which the app
-already uses. Links from `docs/` to files outside it, such as `../README.md`, are turned into links to
-GitHub while the site is built (`docs/hooks/repo_links.py`), so the Markdown works on GitHub and on the
-website alike.
+already uses. Files outside `docs/`, such as the `Dockerfile` or a workflow, are linked with their full
+GitHub URL, so the links work on GitHub and on the website alike; CI fails on a relative `../` link.
 
 ## Versioning
 
@@ -49,7 +48,7 @@ The version in `package.json` follows [Semantic Versioning](https://semver.org/)
 Either way creates the tag `vX.Y.Z`:
 
 - without a checkout: *Actions → Bump version → Run workflow* with patch, minor or major
-  ([`bump.yml`](../.github/workflows/bump.yml), the shared
+  ([`bump.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/.github/workflows/bump.yml), the shared
   [`bump-version`](https://github.com/firsttris/workflows#bump-version)). It raises the version, commits it
   as `Release vX.Y.Z` on `main`, tags it and starts the release workflow on the tag.
 - on a checkout:
@@ -64,8 +63,8 @@ the `postversion` script pushes the commit and the tag.
 
 ## What the release workflow does
 
-[`.github/workflows/release.yml`](../.github/workflows/release.yml) runs on tags `v*`, first the checks
-from [`build.yml`](../.github/workflows/build.yml) (lint, unit and E2E tests, build), then the shared
+[`.github/workflows/release.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/.github/workflows/release.yml) runs on tags `v*`, first the checks
+from [`build.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/.github/workflows/build.yml) (lint, unit and E2E tests, build), then the shared
 [`docker-release`](https://github.com/firsttris/workflows) workflow:
 
 ```mermaid
@@ -82,7 +81,7 @@ flowchart LR
   *Bump version* (or `bun pm version`) only changes the version, so the green run of the commit before it
   counts ([`tested-on-main`](https://github.com/firsttris/workflows#tested-on-main)). Anything else runs
   them first.
-- The image is built from the [`Dockerfile`](../Dockerfile) (`bun install`, `bun run build:root`, nginx).
+- The image is built from the [`Dockerfile`](https://github.com/firsttris/reactive-volcano-app/blob/main/Dockerfile) (`bun install`, `bun run build:root`, nginx).
 - The Docker Hub description is taken from `README.md` with relative links made absolute, so the README
   and its images render there too. The short description is set in `release.yml` (max. 100 characters).
 
