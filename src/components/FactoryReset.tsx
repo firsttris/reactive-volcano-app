@@ -1,5 +1,5 @@
-import RotateCcw from "lucide-solid/icons/rotate-ccw";
 import { m } from "../paraglide/messages";
+import { RotateCcw } from "./icons";
 import {
   AlertDialog,
   AlertDialogClose,

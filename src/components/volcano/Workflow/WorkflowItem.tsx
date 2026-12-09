@@ -1,15 +1,5 @@
 import { useNavigate } from "@solidjs/router";
-import Check from "lucide-solid/icons/check";
-import Download from "lucide-solid/icons/download";
-import Ellipsis from "lucide-solid/icons/ellipsis";
-import ListOrdered from "lucide-solid/icons/list-ordered";
-import Pencil from "lucide-solid/icons/pencil";
-import Play from "lucide-solid/icons/play";
-import Share2 from "lucide-solid/icons/share-2";
-import Square from "lucide-solid/icons/square";
-import Trash2 from "lucide-solid/icons/trash";
-import X from "lucide-solid/icons/x";
-import { type Component, createSignal, For, Index, Show } from "solid-js";
+import { type Component, createSignal, For, Show } from "solid-js";
 import { cn } from "../../../lib/utils";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
@@ -20,6 +10,18 @@ import { buildRoute } from "../../../routes";
 import { toDisplayTemperature } from "../../../utils/bluetoothUtils";
 import type { Workflow } from "../../../utils/workflowData";
 import { buildShareUrl } from "../../../utils/workflowShare";
+import {
+  Check,
+  Download,
+  Ellipsis,
+  ListOrdered,
+  Pencil,
+  Play,
+  Share2,
+  Square,
+  Trash as Trash2,
+  X,
+} from "../../icons";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import {
@@ -271,7 +273,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
             "grid-template-columns": `repeat(${workflowSteps().length}, minmax(0, 1fr))`,
           }}
         >
-          <Index each={workflowSteps()}>
+          <For each={workflowSteps()} keyed={false}>
             {(_, index) => (
               <span
                 class={cn(
@@ -282,7 +284,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
                 )}
               />
             )}
-          </Index>
+          </For>
         </div>
       </Show>
     </Card>

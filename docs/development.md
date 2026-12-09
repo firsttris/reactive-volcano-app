@@ -148,8 +148,28 @@ Adding a language: add `messages/<locale>.json` with all keys, add the locale to
 - Styling with Tailwind utility classes and the tokens from `src/css/main.css`
   (`bg-card`, `text-muted-foreground`, `text-primary`, `bg-primary-soft` …). Do not hard-code colors, so
   light and dark mode keep working.
-- Icons from `lucide-solid`, imported per icon (`lucide-solid/icons/thermometer`) to keep the bundle
-  small.
+- Icons from [Lucide](https://lucide.dev): `src/components/icons.tsx` turns the icon data of the
+  `lucide` package into Solid components. Add an icon there, then import it from that file; only the
+  icons listed there end up in the bundle.
+- Links and `navigate()` take full paths from `buildRoute` in `src/routes.ts`. They carry the base path
+  (`/reactive-volcano-app` on GitHub Pages), which the router does not add to a path starting with `/`.
+  The router sets `aria-current="page"` on a link to the current page itself.
+
+## Solid 2.0
+
+The app runs on Solid 2.0, whose API differs a lot from Solid 1.x. Before writing Solid code, read
+[`AGENTS.md`](https://github.com/firsttris/reactive-volcano-app/blob/main/AGENTS.md) and the cheatsheet in
+`docs/solid-2.0/`. The traps that matter most here:
+
+- A read sees a write only after the next flush: `setX(1); x()` still returns the old value. Count in a
+  local variable, or call `flush()` when the next line must see the new value.
+- Effects take a source and a function, `createEffect(source, fn)`; `onSettled` replaces `onMount`.
+- Store setters take a draft: `setState((draft) => { draft.key = value; })`.
+- The development build prints diagnostics such as `[STRICT_READ_UNTRACKED]` in the console. Each one
+  links to its repair; fix the cause rather than hiding it with `untrack`.
+
+`bun run lint` runs `scripts/solid2.ts`, which fails on Solid 1.x forms (`onMount`, `.Provider`,
+`mergeProps`, `<Index>` …).
 - Settings screens are built from `SettingsSection`, `SettingSwitch`, `SettingSlider`, `SettingRow` and
   `InfoRow` in `src/components/Settings.tsx`.
 

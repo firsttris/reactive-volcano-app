@@ -1,9 +1,9 @@
-import TriangleAlert from "lucide-solid/icons/triangle-alert";
 import { type Component, Show } from "solid-js";
 import { AnalysisSection } from "../components/AnalysisSection";
 import { AppSettingsSection } from "../components/AppSettingsSection";
 import { PageTitle } from "../components/DeviceShell";
 import { FactoryReset } from "../components/FactoryReset";
+import { TriangleAlert } from "../components/icons";
 import {
   InfoRow,
   SettingSlider,

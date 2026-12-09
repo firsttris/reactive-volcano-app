@@ -58,7 +58,7 @@ export const Temperature = () => {
           {(celsius) => (
             <button
               type="button"
-              aria-pressed={state.targetTemp === celsius}
+              aria-pressed={state.targetTemp === celsius ? "true" : "false"}
               onClick={() => actions.setTargetTemp(celsius)}
               class={cn(
                 "h-9 rounded-[10px] border font-medium text-[13px] text-muted-foreground tabular-nums transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",

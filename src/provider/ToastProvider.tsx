@@ -1,7 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import {
   createContext,
   createSignal,
-  type JSX,
   onCleanup,
   Show,
   useContext,
@@ -50,7 +50,7 @@ export const ToastProvider = (props: { children: JSX.Element }) => {
   };
 
   return (
-    <ToastContext.Provider value={show}>
+    <ToastContext value={show}>
       {props.children}
       <Show when={toast()}>
         {(current) => (
@@ -76,7 +76,7 @@ export const ToastProvider = (props: { children: JSX.Element }) => {
           </div>
         )}
       </Show>
-    </ToastContext.Provider>
+    </ToastContext>
   );
 };
 

@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createContext, Show, useContext } from "solid-js";
 import type { CraftyDriver } from "../devices/crafty/driver";
 import { type CraftyStore, createCraftyStore } from "../devices/crafty/store";
@@ -15,11 +15,7 @@ const CraftyStoreProvider = (props: {
   const store = createCraftyStore(props.driver, (error) =>
     reportStartFailure(props.driver, error)
   );
-  return (
-    <CraftyContext.Provider value={store}>
-      {props.children}
-    </CraftyContext.Provider>
-  );
+  return <CraftyContext value={store}>{props.children}</CraftyContext>;
 };
 
 /** Renders its children only while a Crafty is connected */

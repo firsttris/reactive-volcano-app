@@ -1,9 +1,6 @@
 import { type RouteSectionProps, useNavigate } from "@solidjs/router";
-import ListIcon from "lucide-solid/icons/list";
-import History from "lucide-solid/icons/rotate-ccw-clock";
-import SlidersHorizontal from "lucide-solid/icons/sliders-horizontal";
-import Thermometer from "lucide-solid/icons/thermometer";
-import { createEffect, type JSX, onMount } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, onSettled } from "solid-js";
 import { m } from "../../../paraglide/messages";
 import { useBluetooth } from "../../../provider/BluetoothProvider";
 import { LiveSessionProvider } from "../../../provider/LiveSessionProvider";
@@ -15,6 +12,12 @@ import { getHeatStatus } from "../../../utils/heatProgress";
 import { ConnectionState } from "../../../utils/uuids";
 import { getPendingWorkflowCode } from "../../../utils/workflowShare";
 import { DeviceShell } from "../../DeviceShell";
+import {
+  RotateCcwClock as History,
+  List as ListIcon,
+  SlidersHorizontal,
+  Thermometer,
+} from "../../icons";
 import { RunningWorkflowBar } from "./RunningWorkflowBar";
 
 const VolcanoLiveSession = (props: { children: JSX.Element }) => {
@@ -50,8 +53,7 @@ export const WorkflowWrapper = (props: RouteSectionProps) => {
   const { connectionState } = useBluetooth();
 
   // Redirect to connect page if not connected
-  createEffect(() => {
-    const state = connectionState();
+  createEffect(connectionState, (state) => {
     if (
       state === ConnectionState.NOT_CONNECTED ||
       state === ConnectionState.RECONNECTING ||
@@ -62,7 +64,7 @@ export const WorkflowWrapper = (props: RouteSectionProps) => {
   });
 
   // Opened from a share link: go straight to the import
-  onMount(() => {
+  onSettled(() => {
     if (getPendingWorkflowCode()) navigate(buildRoute.volcanoWorkflows());
   });
 
@@ -82,7 +84,7 @@ export const WorkflowWrapper = (props: RouteSectionProps) => {
                   href: buildRoute.volcanoWorkflows(),
                   label: m.workflow_title(),
                   icon: ListIcon,
-                  alsoActiveOn: ["/device/volcano/workflow/*"],
+                  alsoActiveOn: [buildRoute.path("/device/volcano/workflow/*")],
                 },
                 {
                   href: buildRoute.volcanoHistory(),

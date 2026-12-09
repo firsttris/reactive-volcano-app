@@ -1,11 +1,5 @@
 import { useNavigate, useParams } from "@solidjs/router";
-import Save from "lucide-solid/icons/save";
-import {
-  type Component,
-  createEffect,
-  createMemo,
-  createSignal,
-} from "solid-js";
+import { type Component, createMemo, createSignal } from "solid-js";
 import { m } from "../../../paraglide/messages";
 import { useVolcano } from "../../../provider/VolcanoProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
@@ -15,6 +9,7 @@ import {
   fromDisplayTemperature,
   toDisplayTemperature,
 } from "../../../utils/bluetoothUtils";
+import { Save } from "../../icons";
 import { SettingSlider, SettingsSection } from "../../Settings";
 import { Button } from "../../ui/button";
 import { EditorHeader } from "./EditorHeader";
@@ -33,17 +28,16 @@ export const WorkflowForm: Component = () => {
     stepsOf(workflowId()).find((workflowStep) => workflowStep.id === stepId())
   );
 
-  const [temperature, setTemperature] = createSignal<number>(185);
-  const [holdTime, setHoldTime] = createSignal<number>(0);
-  const [pumpTime, setPumpTime] = createSignal<number>(0);
-
-  createEffect(() => {
-    const step = workflowStep();
-    if (!step) return;
-    setTemperature(step.temperature);
-    setHoldTime(step.holdTimeInSeconds);
-    setPumpTime(step.pumpTimeInSeconds);
-  });
+  // Edited copies of the step, reset when another step is opened
+  const [temperature, setTemperature] = createSignal<number>(
+    () => workflowStep()?.temperature ?? 185
+  );
+  const [holdTime, setHoldTime] = createSignal<number>(
+    () => workflowStep()?.holdTimeInSeconds ?? 0
+  );
+  const [pumpTime, setPumpTime] = createSignal<number>(
+    () => workflowStep()?.pumpTimeInSeconds ?? 0
+  );
 
   const backToSteps = () => navigate(buildRoute.workflowList(workflowId()));
 

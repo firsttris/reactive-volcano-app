@@ -1,5 +1,5 @@
-import { Navigate } from "@solidjs/router";
-import { createMemo } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createEffect, createMemo } from "solid-js";
 import { useBluetooth } from "../provider/BluetoothProvider";
 import { buildRoute } from "../routes";
 import { ConnectionState, DeviceType } from "../utils/uuids";
@@ -32,5 +32,8 @@ export const DeviceRouter = () => {
     }
   });
 
-  return <Navigate href={deviceRoute()} />;
+  const navigate = useNavigate();
+  createEffect(deviceRoute, (route) => navigate(route, { replace: true }));
+
+  return null;
 };

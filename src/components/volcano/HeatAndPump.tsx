@@ -1,8 +1,7 @@
-import Flame from "lucide-solid/icons/flame";
-import Wind from "lucide-solid/icons/wind";
 import { m } from "../../paraglide/messages";
 import { useVolcano } from "../../provider/VolcanoProvider";
 import { convertCelsiusToFahrenheit } from "../../utils/bluetoothUtils";
+import { Flame, Wind } from "../icons";
 import { ToggleTile } from "../TemperatureControls";
 
 export const HeatAndPump = () => {

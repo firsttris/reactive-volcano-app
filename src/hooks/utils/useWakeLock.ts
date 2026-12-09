@@ -38,8 +38,8 @@ export const useWakeLock = (active: Accessor<boolean>) => {
     if (document.visibilityState === "visible") request();
   };
 
-  createEffect(() => {
-    wanted = active();
+  createEffect(active, (value) => {
+    wanted = value;
     if (wanted) request();
     else release();
   });

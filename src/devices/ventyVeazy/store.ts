@@ -1,5 +1,4 @@
-import { onCleanup } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
 import type { VentyVeazyDriver } from "./driver";
@@ -97,11 +96,17 @@ export const createVentyVeazyStore = (
         if (writer.isHeld(field)) next[field] = previous[field];
       }
     }
-    setState("status", next);
+    setState((draft) => {
+      // Field by field, so only what changed notifies its readers
+      if (draft.status) Object.assign(draft.status, next);
+      else draft.status = next;
+    });
 
     // The device leaves find-my mode once it is connected again
     if (state.findMyDeviceActive) {
-      setState("findMyDeviceActive", false);
+      setState((draft) => {
+        draft.findMyDeviceActive = false;
+      });
       send(encodeRequest(Command.DEVICE_DATA));
       send(encodeReadBrightnessVibration());
     }
@@ -112,17 +117,27 @@ export const createVentyVeazyStore = (
       case Command.STATUS:
         return handleStatus(response.data);
       case Command.FIRMWARE:
-        return setState("firmware", response.data);
+        return setState((draft) => {
+          draft.firmware = response.data;
+        });
       case Command.ANALYSIS:
         return pendingAnalysis?.(response.data);
       case Command.EXTENDED_DATA:
-        return setState("extendedData", response.data);
+        return setState((draft) => {
+          draft.extendedData = response.data;
+        });
       case Command.DEVICE_DATA:
-        return setState("deviceData", response.data);
+        return setState((draft) => {
+          draft.deviceData = response.data;
+        });
       case Command.BRIGHTNESS_VIBRATION:
-        return setState("brightnessVibration", response.data);
+        return setState((draft) => {
+          draft.brightnessVibration = response.data;
+        });
       case Command.ADVERTISING_INFO:
-        return setState("findMyDeviceActive", response.data.findMyDeviceActive);
+        return setState((draft) => {
+          draft.findMyDeviceActive = response.data.findMyDeviceActive;
+        });
     }
   };
 
@@ -143,7 +158,11 @@ export const createVentyVeazyStore = (
     key: K,
     value: StatusResponse[K]
   ) => {
-    if (state.status) setState("status", key, value);
+    if (state.status)
+      setState((draft) => {
+        const target = draft.status;
+        if (target) target[key] = value;
+      });
   };
 
   const updateBrightnessVibration = <
@@ -153,7 +172,10 @@ export const createVentyVeazyStore = (
     value: BrightnessVibrationResponse[K]
   ) => {
     if (state.brightnessVibration) {
-      setState("brightnessVibration", key, value);
+      setState((draft) => {
+        const target = draft.brightnessVibration;
+        if (target) target[key] = value;
+      });
     }
   };
 

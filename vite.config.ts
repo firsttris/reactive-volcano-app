@@ -1,9 +1,9 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import legacy from "@vitejs/plugin-legacy";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import solid from "vite-plugin-solid";
 
 export default defineConfig({
   plugins: [

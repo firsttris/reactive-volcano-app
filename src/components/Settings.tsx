@@ -1,7 +1,7 @@
-import Minus from "lucide-solid/icons/minus";
-import Plus from "lucide-solid/icons/plus";
-import { type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 import { cn } from "../lib/utils";
+import { Minus, Plus } from "./icons";
 import { RepeatButton } from "./RepeatButton";
 import { Card } from "./ui/card";
 import { Slider, SliderLabel, SliderTrack } from "./ui/slider";

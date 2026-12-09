@@ -109,16 +109,17 @@ export const Temperature = () => {
           value={String(heaterMode())}
           onChange={(value) => value && actions.setHeaterMode(Number(value))}
         >
-          <For each={modes()}>
+          {/* Rows by position: the details change with every reading */}
+          <For each={modes()} keyed={false}>
             {(mode) => (
               <ToggleGroupItem
-                value={String(mode.value)}
+                value={String(mode().value)}
                 class="h-[52px] flex-col gap-0.5 rounded-xl px-1 data-[pressed]:bg-primary data-[pressed]:text-primary-foreground fx:data-[pressed]:shadow-[0_8px_20px_-8px_var(--glow)] fx-strong:data-[pressed]:shadow-[0_10px_32px_-8px_var(--glow)]"
               >
-                <span class="text-[13px] leading-none">{mode.label}</span>
-                <Show when={mode.detail}>
+                <span class="text-[13px] leading-none">{mode().label}</span>
+                <Show when={mode().detail}>
                   <span class="font-mono font-normal text-[11px] leading-none opacity-80">
-                    {mode.detail}
+                    {mode().detail}
                   </span>
                 </Show>
               </ToggleGroupItem>

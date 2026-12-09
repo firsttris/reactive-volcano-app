@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import {
   type Accessor,
   createContext,
   createEffect,
   createSignal,
-  type JSX,
   onCleanup,
+  untrack,
   useContext,
 } from "solid-js";
 import { deviceLabel } from "../components/AppHeader";
@@ -58,8 +59,9 @@ export const LiveSessionProvider = (props: {
 }) => {
   const history = useHistory();
   const { deviceInfo } = useBluetooth();
-  // Read once: the provider only lives while one device is connected
-  const device = deviceLabel(deviceInfo());
+  // A deliberate snapshot: the provider only lives while one device is
+  // connected, and on disconnect deviceInfo is already reset
+  const device = untrack(() => deviceLabel(deviceInfo()));
   const [samples, setSamples] = createSignal<TemperatureSample[]>([]);
   const isCelsius = () => props.reading().isCelsius ?? true;
   let active: ActiveSession | undefined;
@@ -130,11 +132,13 @@ export const LiveSessionProvider = (props: {
   // Keep the screen on while the device heats, on every tab
   useWakeLock(() => props.reading().heating);
 
-  createEffect(() => {
-    const reading = props.reading();
-    record(reading);
-    if (reading.ready) alertWhenReached(reading);
-  });
+  createEffect(
+    () => props.reading(),
+    (reading) => {
+      record(reading);
+      if (reading.ready) alertWhenReached(reading);
+    }
+  );
   // Readings only arrive on change, so keep the curve moving
   const timer = setInterval(() => record(props.reading()), TICK_MS);
 
@@ -145,9 +149,9 @@ export const LiveSessionProvider = (props: {
   });
 
   return (
-    <LiveSessionContext.Provider value={{ samples, isCelsius }}>
+    <LiveSessionContext value={{ samples, isCelsius }}>
       {props.children}
-    </LiveSessionContext.Provider>
+    </LiveSessionContext>
   );
 };
 

@@ -1,4 +1,5 @@
-import { createEffect, type JSX, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, onCleanup } from "solid-js";
 import { Button } from "./ui/button";
 
 // Hold to repeat: wait a bit, then step faster the longer the button is held
@@ -39,9 +40,12 @@ export const RepeatButton = (props: RepeatButtonProps) => {
     timer = setTimeout(() => repeat(START_INTERVAL_MS), INITIAL_DELAY_MS);
   };
 
-  createEffect(() => {
-    if (props.disabled) stop();
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) stop();
+    }
+  );
   onCleanup(stop);
 
   return (

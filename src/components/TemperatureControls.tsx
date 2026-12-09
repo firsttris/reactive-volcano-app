@@ -1,8 +1,8 @@
-import Minus from "lucide-solid/icons/minus";
-import Plus from "lucide-solid/icons/plus";
-import { type Component, type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages";
+import { Minus, Plus } from "./icons";
 import { RepeatButton } from "./RepeatButton";
 import { Card } from "./ui/card";
 
@@ -96,7 +96,7 @@ interface ToggleTileProps {
 export const ToggleTile = (props: ToggleTileProps) => (
   <button
     type="button"
-    aria-pressed={props.pressed}
+    aria-pressed={props.pressed ? "true" : "false"}
     disabled={props.disabled}
     onClick={() => props.onToggle()}
     class={cn(

@@ -1,7 +1,7 @@
-import Zap from "lucide-solid/icons/zap";
 import { Show } from "solid-js";
 import { cn } from "../lib/utils";
 import { m } from "../paraglide/messages";
+import { Zap } from "./icons";
 
 /** Battery level for the header, with a bolt while charging */
 export const BatteryChip = (props: {

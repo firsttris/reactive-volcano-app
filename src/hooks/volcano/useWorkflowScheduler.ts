@@ -159,11 +159,15 @@ export const useWorkflowScheduler = (
   };
 
   const runRemainingSteps = async (id: number) => {
+    // Counted here: the signal only shows the step, and a read right after a
+    // write would still see the old value until the next flush
+    let index = 0;
     try {
-      while (currentStep() < getWorkflowSteps().length) {
-        await executeWorkflowStep(getWorkflowSteps()[currentStep()], id);
+      while (index < getWorkflowSteps().length) {
+        await executeWorkflowStep(getWorkflowSteps()[index], id);
         ensureActive(id);
-        setCurrentStep((prev) => prev + 1);
+        index++;
+        setCurrentStep(index);
       }
       await stopWorkflow();
     } catch (error) {

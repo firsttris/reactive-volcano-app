@@ -1,5 +1,4 @@
-import { onCleanup } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
 import type { VolcanoDriver, VolcanoValues } from "./driver";
@@ -57,14 +56,20 @@ export const createVolcanoStore = (
     for (const field of Object.keys(next) as (keyof VolcanoValues)[]) {
       if (writer.isHeld(field as DebouncedField)) delete next[field];
     }
-    setState(next);
+    setState((draft) => {
+      Object.assign(draft, next);
+    });
   };
 
   // Subscribe before starting so the initial reads arrive
   const unsubscribe = driver.subscribe(handleUpdate);
   driver
     .start()
-    .then(() => setState("loaded", true))
+    .then(() =>
+      setState((draft) => {
+        draft.loaded = true;
+      })
+    )
     .catch((error) => {
       console.error("Volcano start failed:", error);
       onStartFailed?.(error);
@@ -77,22 +82,26 @@ export const createVolcanoStore = (
 
   // Show a register bit change right away; the notification confirms it
   const setRegister1Bit = (bit: number, set: boolean) =>
-    setState("register1", (register) =>
-      set ? register | bit : register & ~bit
-    );
+    setState((draft) => {
+      draft.register1 = set ? draft.register1 | bit : draft.register1 & ~bit;
+    });
 
   const actions = {
     /** Target temperature in °C, written after the user stops clicking */
     setTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
-      setState("targetTemp", value);
+      setState((draft) => {
+        draft.targetTemp = value;
+      });
       writer.schedule("targetTemp", () => driver.setTargetTemperature(value));
     },
     /** Target temperature in °C, written immediately (for workflows) */
     async applyTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
       // Workflow steps can hold 0.1 °C; the device reports whole degrees
-      setState("targetTemp", Math.round(value));
+      setState((draft) => {
+        draft.targetTemp = Math.round(value);
+      });
       await driver.setTargetTemperature(value);
     },
     async setHeater(on: boolean) {
@@ -115,7 +124,9 @@ export const createVolcanoStore = (
       }
     },
     setShutoffTime(seconds: number) {
-      setState("shutoffTime", seconds);
+      setState((draft) => {
+        draft.shutoffTime = seconds;
+      });
       writer.schedule("shutoffTime", () => driver.setShutoffTime(seconds));
     },
     setBrightness(value: number) {
@@ -124,25 +135,27 @@ export const createVolcanoStore = (
         Limits.MIN_BRIGHTNESS,
         Limits.MAX_BRIGHTNESS
       );
-      setState("brightness", brightness);
+      setState((draft) => {
+        draft.brightness = brightness;
+      });
       writer.schedule("brightness", () => driver.setBrightness(brightness));
     },
     setVibration(enabled: boolean) {
-      setState("register3", (register) =>
-        enabled
-          ? register & ~Register3Bit.VIBRATION_DISABLED
-          : register | Register3Bit.VIBRATION_DISABLED
-      );
+      setState((draft) => {
+        draft.register3 = enabled
+          ? draft.register3 & ~Register3Bit.VIBRATION_DISABLED
+          : draft.register3 | Register3Bit.VIBRATION_DISABLED;
+      });
       return driver
         .setVibration(enabled)
         .catch((error) => console.error("Volcano vibration failed:", error));
     },
     setDisplayOnCooling(enabled: boolean) {
-      setState("register2", (register) =>
-        enabled
-          ? register & ~Register2Bit.DISPLAY_ON_COOLING_DISABLED
-          : register | Register2Bit.DISPLAY_ON_COOLING_DISABLED
-      );
+      setState((draft) => {
+        draft.register2 = enabled
+          ? draft.register2 & ~Register2Bit.DISPLAY_ON_COOLING_DISABLED
+          : draft.register2 | Register2Bit.DISPLAY_ON_COOLING_DISABLED;
+      });
       return driver
         .setDisplayOnCooling(enabled)
         .catch((error) => console.error("Volcano display failed:", error));
@@ -161,11 +174,11 @@ export const createVolcanoStore = (
       });
     },
     setIsCelsius(isCelsius: boolean) {
-      setState("register2", (register) =>
-        isCelsius
-          ? register & ~Register2Bit.FAHRENHEIT
-          : register | Register2Bit.FAHRENHEIT
-      );
+      setState((draft) => {
+        draft.register2 = isCelsius
+          ? draft.register2 & ~Register2Bit.FAHRENHEIT
+          : draft.register2 | Register2Bit.FAHRENHEIT;
+      });
       return driver
         .setFahrenheit(!isCelsius)
         .catch((error) => console.error("Volcano unit failed:", error));

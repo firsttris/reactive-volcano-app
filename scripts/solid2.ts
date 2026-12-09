@@ -24,14 +24,26 @@ export const REGELN: readonly Regel[] = [
   { name: "ErrorBoundary", muster: /\bErrorBoundary\b/, statt: "Errored" },
   { name: "onMount", muster: /\bonMount\b/, statt: "onSettled" },
   // not a method of the same name (an emitter's `socket.on(…)`)
-  { name: "on helper", muster: /(?<![.\w$])on\(\s*[\w[]/, statt: "createEffect(source, fn)" },
+  {
+    name: "on helper",
+    muster: /(?<![.\w$])on\(\s*[\w[]/,
+    statt: "createEffect(source, fn)",
+  },
   {
     name: "createComputed",
     muster: /\bcreateComputed\b/,
     statt: "createMemo / createSignal(fn) / split createEffect",
   },
-  { name: "batch", muster: /\bbatch\(/, statt: "nothing (writes are batched) or flush()" },
-  { name: "classList", muster: /\bclassList\b/, statt: "class with an object or array" },
+  {
+    name: "batch",
+    muster: /\bbatch\(/,
+    statt: "nothing (writes are batched) or flush()",
+  },
+  {
+    name: "classList",
+    muster: /(?<![.\w$])classList\b/,
+    statt: "class with an object or array",
+  },
   {
     name: "namespace",
     muster: /\s(use|attr|bool|on|oncapture|class|style):[a-zA-Z]/,
@@ -42,7 +54,11 @@ export const REGELN: readonly Regel[] = [
     muster: /<\/?Index\b|\bindexArray\b/,
     statt: "<For keyed={false}> / mapArray(…, { keyed: false })",
   },
-  { name: "mergeProps/splitProps", muster: /\b(mergeProps|splitProps)\b/, statt: "merge / omit" },
+  {
+    name: "mergeProps/splitProps",
+    muster: /\b(mergeProps|splitProps)\b/,
+    statt: "merge / omit",
+  },
   {
     name: "store helpers",
     muster: /\b(unwrap|produce|createMutable|modifyMutable)\b/,
@@ -73,10 +89,16 @@ export const REGELN: readonly Regel[] = [
   },
   {
     name: "1.x imports",
-    muster: /from\s+["']solid-js\/(web|store|h|html|universal|jsx-runtime|jsx-dev-runtime)["']/,
-    statt: "@solidjs/web, solid-js, @solidjs/h, @solidjs/html, @solidjs/universal",
+    muster:
+      /from\s+["']solid-js\/(web|store|h|html|universal|jsx-runtime|jsx-dev-runtime)["']/,
+    statt:
+      "@solidjs/web, solid-js, @solidjs/h, @solidjs/html, @solidjs/universal",
   },
-  { name: "lowercase event", muster: /\son[a-z]+=\{/, statt: "camelCase onClick" },
+  {
+    name: "lowercase event",
+    muster: /\son[a-z]+=\{/,
+    statt: "camelCase onClick",
+  },
 ] as const;
 
 /** A createEffect call whose first argument is followed directly by `)` – the 1.x single-function form */
@@ -93,22 +115,37 @@ const einteiligerEffekt = (text: string): number[] => {
       else if (z === ")" || z === "}" || z === "]") tiefe--;
       else if (z === "," && tiefe === 1) kommaAufErsterEbene = true;
     }
-    if (!kommaAufErsterEbene) zeilen.push(text.slice(0, treffer.index).split("\n").length);
+    if (!kommaAufErsterEbene)
+      zeilen.push(text.slice(0, treffer.index).split("\n").length);
   }
   return zeilen;
 };
 
-export type Fund = { datei: string; zeile: number; regel: string; statt: string };
+export type Fund = {
+  datei: string;
+  zeile: number;
+  regel: string;
+  statt: string;
+};
 
 /** The 1.x forms in one file's text; comments are left out so docs about a rule don't trip it */
 export const pruefeText = (datei: string, text: string): Fund[] => {
-  const ohneKommentare = text.replace(/\/\*[\s\S]*?\*\//g, (k) => k.replace(/[^\n]/g, " "));
-  const zeilen = ohneKommentare.split("\n").map((z) => z.replace(/\/\/.*$/, ""));
+  const ohneKommentare = text.replace(/\/\*[\s\S]*?\*\//g, (k) =>
+    k.replace(/[^\n]/g, " ")
+  );
+  const zeilen = ohneKommentare
+    .split("\n")
+    .map((z) => z.replace(/\/\/.*$/, ""));
   const funde: Fund[] = [];
   zeilen.forEach((zeile, i) => {
     for (const regel of REGELN) {
       if (regel.muster.test(zeile))
-        funde.push({ datei, zeile: i + 1, regel: regel.name, statt: regel.statt });
+        funde.push({
+          datei,
+          zeile: i + 1,
+          regel: regel.name,
+          statt: regel.statt,
+        });
     }
   });
   // the @once marker is itself a comment, so it is looked for in the raw text
@@ -133,7 +170,12 @@ export const pruefeText = (datei: string, text: string): Fund[] => {
   return funde;
 };
 
-const UEBERSPRUNGEN = new Set(["node_modules", "dist", "paraglide", "build-out"]);
+const UEBERSPRUNGEN = new Set([
+  "node_modules",
+  "dist",
+  "paraglide",
+  "build-out",
+]);
 
 const dateien = (ordner: string): string[] =>
   readdirSync(ordner).flatMap((name) => {
@@ -149,12 +191,16 @@ export const ORDNER = ["src"];
 if (import.meta.main) {
   const wurzel = process.cwd();
   const funde = ORDNER.flatMap((o) => dateien(join(wurzel, o))).flatMap((d) =>
-    pruefeText(relative(wurzel, d), readFileSync(d, "utf8")),
+    pruefeText(relative(wurzel, d), readFileSync(d, "utf8"))
   );
   for (const f of funde)
-    console.error(`${f.datei}:${f.zeile}  Solid 1.x (${f.regel}); use ${f.statt}`);
+    console.error(
+      `${f.datei}:${f.zeile}  Solid 1.x (${f.regel}); use ${f.statt}`
+    );
   if (funde.length > 0) {
-    console.error(`\nsolid2: ${funde.length} 1.x form(s), see docs/solid-2.0/MIGRATION.md`);
+    console.error(
+      `\nsolid2: ${funde.length} 1.x form(s), see docs/solid-2.0/MIGRATION.md`
+    );
     process.exit(1);
   }
   console.log("solid2: no Solid 1.x forms");

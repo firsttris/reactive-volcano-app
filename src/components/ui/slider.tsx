@@ -1,7 +1,7 @@
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as SliderPrimitive from "@kobalte/core/slider";
-import type { ValidComponent } from "solid-js";
-import { splitProps } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
 import { cn } from "../../lib/utils";
 
 type SliderRootProps<T extends ValidComponent = "div"> =
@@ -10,7 +10,8 @@ type SliderRootProps<T extends ValidComponent = "div"> =
 const Slider = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, SliderRootProps<T>>
 ) => {
-  const [local, others] = splitProps(props as SliderRootProps, ["class"]);
+  const local = props as SliderRootProps;
+  const others = omit(local, "class");
   return (
     <SliderPrimitive.Root
       class={cn(
@@ -29,7 +30,8 @@ type SliderTrackProps<T extends ValidComponent = "div"> =
 const SliderTrack = <T extends ValidComponent = "div">(
   props: PolymorphicProps<T, SliderTrackProps<T>>
 ) => {
-  const [local, others] = splitProps(props as SliderTrackProps, ["class"]);
+  const local = props as SliderTrackProps;
+  const others = omit(local, "class");
   return (
     <SliderPrimitive.Track
       class={cn(

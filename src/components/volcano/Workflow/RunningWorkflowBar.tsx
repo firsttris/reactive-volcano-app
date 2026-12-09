@@ -1,12 +1,11 @@
-import Square from "lucide-solid/icons/square";
-import Wind from "lucide-solid/icons/wind";
-import { createSignal, Index, onCleanup, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import { cn } from "../../../lib/utils";
 import { m } from "../../../paraglide/messages";
 import { useVolcano } from "../../../provider/VolcanoProvider";
 import { useWorkflowRunner } from "../../../provider/WorkflowRunnerProvider";
 import { toDisplayTemperature } from "../../../utils/bluetoothUtils";
 import { formatDuration } from "../../../utils/heatProgress";
+import { Square, Wind } from "../../icons";
 import { Button } from "../../ui/button";
 
 /** Floating status of the running workflow, above the tab bar */
@@ -87,7 +86,7 @@ export const RunningWorkflowBar = () => {
               "grid-template-columns": `repeat(${Math.max(steps().length, 1)}, minmax(0, 1fr))`,
             }}
           >
-            <Index each={steps()}>
+            <For each={steps()} keyed={false}>
               {(_, index) => (
                 <span
                   class={cn(
@@ -98,7 +97,7 @@ export const RunningWorkflowBar = () => {
                   )}
                 />
               )}
-            </Index>
+            </For>
           </div>
         </div>
       </div>

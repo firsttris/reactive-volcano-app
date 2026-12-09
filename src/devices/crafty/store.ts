@@ -1,5 +1,4 @@
-import { onCleanup } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
 import type { CraftyDriver, CraftyUpdate, CraftyValues } from "./driver";
@@ -68,14 +67,20 @@ export const createCraftyStore = (
     for (const field of Object.keys(next) as (keyof CraftyUpdate)[]) {
       if (writer.isHeld(field as DebouncedField)) delete next[field];
     }
-    setState(next);
+    setState((draft) => {
+      Object.assign(draft, next);
+    });
   };
 
   // Subscribe before starting so the initial reads arrive
   const unsubscribe = driver.subscribe(handleUpdate);
   driver
     .start()
-    .then(() => setState("loaded", true))
+    .then(() =>
+      setState((draft) => {
+        draft.loaded = true;
+      })
+    )
     .catch((error) => {
       console.error("Crafty start failed:", error);
       onStartFailed?.(error);
@@ -92,7 +97,9 @@ export const createCraftyStore = (
   // Show the change right away; the read-back confirms it
   const setStatusRegister2Bit = (bit: number, set: boolean, action: string) => {
     const value = withBit(state.statusRegister2, bit, set);
-    setState("statusRegister2", value);
+    setState((draft) => {
+      draft.statusRegister2 = value;
+    });
     return driver.setStatusRegister2(value).catch(logError(action));
   };
 
@@ -100,7 +107,9 @@ export const createCraftyStore = (
     /** Target temperature in °C */
     setTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
-      setState("targetTemp", value);
+      setState((draft) => {
+        draft.targetTemp = value;
+      });
       writer.schedule("targetTemp", () => driver.setTargetTemperature(value));
     },
     /** Boost offset in °C; target + boost must not exceed the maximum */
@@ -110,7 +119,9 @@ export const createCraftyStore = (
         Limits.MIN_BOOST,
         Math.min(Limits.MAX_BOOST, Limits.MAX_TEMP - state.targetTemp)
       );
-      setState("boostTemp", value);
+      setState((draft) => {
+        draft.boostTemp = value;
+      });
       writer.schedule("boostTemp", () => driver.setBoostTemperature(value));
     },
     setLedBrightness(value: number) {
@@ -119,14 +130,18 @@ export const createCraftyStore = (
         Limits.MIN_BRIGHTNESS,
         Limits.MAX_BRIGHTNESS
       );
-      setState("ledBrightness", brightness);
+      setState((draft) => {
+        draft.ledBrightness = brightness;
+      });
       writer.schedule("ledBrightness", () =>
         driver.setLedBrightness(brightness)
       );
     },
     setAutoOffCountdown(seconds: number) {
       const value = clamp(seconds, Limits.MIN_AUTO_OFF, Limits.MAX_AUTO_OFF);
-      setState("autoOffCountdown", value);
+      setState((draft) => {
+        draft.autoOffCountdown = value;
+      });
       writer.schedule("autoOffCountdown", () =>
         driver.setAutoOffCountdown(value)
       );
@@ -135,10 +150,10 @@ export const createCraftyStore = (
       const turnOn = !isHeaterActive(state.projectRegister);
       // Show the new state right away; the project register notification
       // confirms it
-      setState(
-        "projectRegister",
-        (register) => register ^ ProjectRegisterBit.HEATER_ACTIVE
-      );
+      setState((draft) => {
+        draft.projectRegister =
+          draft.projectRegister ^ ProjectRegisterBit.HEATER_ACTIVE;
+      });
       const command = turnOn ? driver.heaterOn() : driver.heaterOff();
       return command.catch(logError("heater toggle"));
     },

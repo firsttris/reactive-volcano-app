@@ -1,6 +1,6 @@
-import ChevronLeft from "lucide-solid/icons/chevron-left";
 import { Show } from "solid-js";
 import { m } from "../../../paraglide/messages";
+import { ChevronLeft } from "../../icons";
 import { Button } from "../../ui/button";
 
 /** Back button with title for the workflow editor pages */
