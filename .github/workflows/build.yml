@@ -1,6 +1,6 @@
 name: Build
 
-# Pull requests: lint, unit tests, build, the documentation (MkDocs), E2E tests
+# Pull requests: lint, unit tests, build, the documentation (Zensical), E2E tests
 # and a Docker build check.
 # Pushes to main: the same checks, then deployment to GitHub Pages: the app at
 # https://firsttris.github.io/reactive-volcano-app/ and the documentation
@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # docs/ as a website with MkDocs Material (mkdocs.yml). --strict fails on a
+  # docs/ as a website with Zensical (mkdocs.yml). --strict fails on a
   # broken link or anchor, so pull requests catch them before they are published.
   docs:
     name: Docs
@@ -86,7 +86,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # git-revision-date needs the history for "last updated"
+          # The last updated date under every page comes from the last commit of its file
           fetch-depth: 0
 
       - name: Setup Python
@@ -96,11 +96,31 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-docs.txt
 
-      - name: Install MkDocs
+      - name: Install Zensical
         run: pip install -r requirements-docs.txt
 
+      - name: Test the Markdown extension
+        run: python -m unittest discover -s scripts/docs-last-updated
+
       - name: Build
-        run: mkdocs build --strict
+        run: zensical build --strict
+
+      # Without git history the date is missing without failing the build; it shows here
+      - name: Check the last updated date
+        run: grep -q 'class="last-updated"' site/index.html
+
+      # Files outside docs/ are linked with their GitHub URL, as the website cannot serve them;
+      # --strict only catches relative links to Markdown files
+      - name: Check for links out of docs/
+        run: "! grep -rnE '\\]\\(\\.\\./' docs --include='*.md'"
+
+      # Every GitHub-style callout is a box; a paragraph starting with the marker means pymdownx.quotes is missing
+      - name: Check the callouts
+        run: "! grep -rlE '<p>\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\]' site --include='*.html'"
+
+      # Privacy: fonts come from the site itself (privacy plugin), not from Google Fonts
+      - name: Check for Google Fonts
+        run: "! grep -rlE '//fonts\\.(googleapis|gstatic)\\.com' site --include='*.html'"
 
       - name: Upload docs
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,7 +1,7 @@
 # Documentation
 
 Everything about the Reactive Volcano App in detail: how to use it, how to host it, and how it works
-inside. The quick overview is in the [README](../README.md). Also as a website with search:
+inside. The quick overview is in the [README](https://github.com/firsttris/reactive-volcano-app/blob/main/README.md). Also as a website with search:
 **https://firsttris.github.io/reactive-volcano-app/docs/**
 
 > This is an independent, unofficial project with no connection to Storz & Bickel GmbH.
@@ -33,7 +33,7 @@ inside. The quick overview is in the [README](../README.md). Also as a website w
 | [Development](development.md) | setup, scripts, project structure, conventions, translations, adding settings and devices, Android debugging, screenshots |
 | [Testing](testing.md) | unit tests, end-to-end tests, the Bluetooth mock, static checks, CI, real-device checklist |
 | [Releases & deployment](releases.md) | GitHub Pages, versioning, cutting a release, Docker images, secrets, checklist |
-| [Contributing](../CONTRIBUTING.md) | how to report bugs and send pull requests |
+| [Contributing](https://github.com/firsttris/reactive-volcano-app/blob/main/CONTRIBUTING.md) | how to report bugs and send pull requests |
 
 ## The app in one minute
 

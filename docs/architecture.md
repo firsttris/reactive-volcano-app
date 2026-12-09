@@ -233,7 +233,7 @@ build, except the legacy bundles and what only installing needs (screenshots, 51
 icon). `registerType: "autoUpdate"` activates a new version on the next start without a prompt. The
 nginx configuration serves hashed assets as immutable and `index.html` with `no-cache`, so updates are
 picked up promptly. The Docker build writes `.gz` copies of all text files
-([`scripts/precompress.mjs`](../scripts/precompress.mjs)), which nginx serves with `gzip_static`.
+([`scripts/precompress.mjs`](https://github.com/firsttris/reactive-volcano-app/blob/main/scripts/precompress.mjs)), which nginx serves with `gzip_static`.
 
 ## Build and runtime targets
 

@@ -35,9 +35,9 @@ src/paraglide
 # TypeScript incremental build info
 *.tsbuildinfo
 
-# MkDocs build (mkdocs build)
+# Documentation build (zensical build)
 site/
 
-# Python bytecode of the MkDocs hook (docs/hooks/)
+# Python bytecode of the Markdown extensions of the documentation (scripts/docs-*)
 __pycache__/
 **/project.inlang/cache/
