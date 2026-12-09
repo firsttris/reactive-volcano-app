@@ -64,13 +64,13 @@ secure context, so Web Bluetooth works there. For another device on your network
 
 Before a pull request: `bun run typecheck && bun run lint && bun run test && bun run test:e2e`.
 
-The documentation website ([MkDocs Material](https://squidfunk.github.io/mkdocs-material/), `mkdocs.yml`)
-is built with Python:
+The documentation website ([Zensical](https://zensical.org), the successor of MkDocs Material, reading
+`mkdocs.yml`) is built with Python:
 
 ```bash
-pip install -r requirements-docs.txt
-mkdocs serve            # http://127.0.0.1:8000/ with live reload
-mkdocs build --strict   # what CI runs: fails on a broken link or anchor
+pip install -r requirements-docs.txt   # Zensical and the Markdown extension in scripts/docs-*
+zensical serve                         # http://127.0.0.1:8000/ with live reload
+zensical build --strict                # what CI runs: fails on a broken link or anchor
 ```
 
 ## Project structure
@@ -100,10 +100,10 @@ messages/en.json, de.json   translations
 project.inlang/             Paraglide project settings
 tests/                      cross-cutting tests (translations)
 e2e/                        Playwright tests and the Web Bluetooth mock
-scripts/                    screenshot renderer
+scripts/                    screenshot renderer, Markdown extensions of the documentation (docs-*)
 public/                     icons and static files
 docs/                       this documentation and its images
-  assets/, hooks/           theme and link hook of the documentation website (mkdocs.yml)
+  assets/                   theme of the documentation website (mkdocs.yml)
 ```
 
 The layering behind `devices/` is explained in [Architecture](architecture.md#layers).

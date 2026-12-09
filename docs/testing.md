@@ -99,7 +99,7 @@ test("shows the target temperature", async ({ page, bluetoothDevice }) => {
 
 `requestDevice` resolves immediately with the configured device, as if the user had picked it in the
 chooser. Writes update the stored value, so a later read returns it. More details in
-[`e2e/README.md`](../e2e/README.md).
+[`e2e/README.md`](https://github.com/firsttris/reactive-volcano-app/blob/main/e2e/README.md).
 
 ## Static checks
 
@@ -117,7 +117,7 @@ flowchart LR
   C["Lint, unit tests, build<br/>biome ci · bun run test · bun run build"] --> D["Deploy<br/>GitHub Pages"]
   V["Playwright version<br/>from bun.lock"] --> E["E2E tests<br/>Playwright container"]
   E --> D
-  M["Docs<br/>mkdocs build --strict"] --> D
+  M["Docs<br/>zensical build --strict"] --> D
   K["Docker build<br/>pull requests only"]
 ```
 
@@ -126,9 +126,10 @@ flowchart LR
 - **E2E tests** run in the official Playwright container. Its tag is read from `bun.lock`, so
   updating `@playwright/test` never leaves the container behind. Failures show up as annotations; the
   HTML report is attached to failed runs.
-- **Docs** builds the website from `docs/` with MkDocs Material (`mkdocs.yml`). `--strict` fails on a
-  broken link or anchor, including links between the pages, so a pull request catches them before they
-  are published.
+- **Docs** tests the Markdown extension in `scripts/docs-last-updated` and builds the website from `docs/` with
+  Zensical (`mkdocs.yml`). `--strict` fails on a broken link or anchor, including links between the pages,
+  so a pull request catches them before they are published. Afterwards it checks the last updated date,
+  that no page links out of `docs/` with `../`, the callouts and that no page loads Google Fonts.
 - **Docker build** (pull requests only) builds the image without pushing it, so a broken `Dockerfile`
   shows up before a release. It shares the registry build cache with the release's amd64 build, so
   unchanged stages are not built again.

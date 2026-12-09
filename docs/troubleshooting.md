@@ -127,7 +127,7 @@ Not in one tab: each tab holds one connection. A second tab can connect a second
 setup is not tested.
 
 **Which other devices are supported?**
-Only the ones listed in the [feature table](../README.md#which-device-can-do-what). Older models without Bluetooth
+Only the ones listed in the [feature table](https://github.com/firsttris/reactive-volcano-app/blob/main/README.md#which-device-can-do-what). Older models without Bluetooth
 cannot be supported. Support for others requires their Bluetooth protocol, see
 [Development](development.md#adding-a-device).
 

@@ -67,8 +67,8 @@ support. Check with the manufacturer if that matters to you.
 ### License
 
 The source code and documentation are licensed under the
-[GNU Affero General Public License 3.0](../LICENSE) (AGPL-3.0). Whoever passes on a changed version or runs
-it for others has to offer its source code under the AGPL and keep the author attribution (see [NOTICE](../NOTICE)). A commercial license without these
+[GNU Affero General Public License 3.0](https://github.com/firsttris/reactive-volcano-app/blob/main/LICENSE) (AGPL-3.0). Whoever passes on a changed version or runs
+it for others has to offer its source code under the AGPL and keep the author attribution (see [NOTICE](https://github.com/firsttris/reactive-volcano-app/blob/main/NOTICE)). A commercial license without these
 obligations is available via [teufel-it.de](https://teufel-it.de).
 Third-party libraries keep their own licenses (see `package.json` and `node_modules/*/LICENSE`).
 
@@ -150,9 +150,9 @@ auswirken. Kläre das bei Bedarf mit dem Hersteller.
 ### Lizenz
 
 Quellcode und Dokumentation stehen unter der
-[GNU Affero General Public License 3.0](../LICENSE) (AGPL-3.0). Wer eine veränderte
+[GNU Affero General Public License 3.0](https://github.com/firsttris/reactive-volcano-app/blob/main/LICENSE) (AGPL-3.0). Wer eine veränderte
 Version weitergibt oder für andere betreibt, muss ihren Quellcode unter der AGPL anbieten und die
-Nennung des Autors erhalten (siehe [NOTICE](../NOTICE)). Eine kommerzielle Lizenz ohne diese Pflichten gibt es
+Nennung des Autors erhalten (siehe [NOTICE](https://github.com/firsttris/reactive-volcano-app/blob/main/NOTICE)). Eine kommerzielle Lizenz ohne diese Pflichten gibt es
 über [teufel-it.de](https://teufel-it.de). Bibliotheken Dritter behalten ihre eigenen Lizenzen.
 
 ### Datenschutz

@@ -1,3 +1,4 @@
-# Documentation (mkdocs.yml, the docs job in .github/workflows/build.yml)
-mkdocs-material==9.8.2
-mkdocs-git-revision-date-localized-plugin==1.7.2
+# Documentation (mkdocs.yml, the docs job in .github/workflows/build.yml), built with Zensical
+zensical==0.1.4
+# Last updated date under every page, until Zensical can do it itself (mkdocs.yml, markdown_extensions)
+./scripts/docs-last-updated

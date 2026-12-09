@@ -52,12 +52,12 @@ services:
 docker compose up -d
 ```
 
-The [`docker-compose.yml`](../docker-compose.yml) in the repository also has `build: .`, so
+The [`docker-compose.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/docker-compose.yml) in the repository also has `build: .`, so
 `docker compose up -d --build` builds the image from your checkout.
 
 ## Podman Quadlet
 
-The repository contains a ready Quadlet unit, [`volcano-app.container`](../volcano-app.container), with
+The repository contains a ready Quadlet unit, [`volcano-app.container`](https://github.com/firsttris/reactive-volcano-app/blob/main/volcano-app.container), with
 `AutoUpdate=registry`:
 
 ```bash
@@ -158,7 +158,7 @@ Two things the server must do:
    `404.html` for this.
 2. **Caching**: files under `/assets/` have content hashes and can be cached forever; `index.html`,
    `sw.js` and the manifest must not be cached, or updates arrive late. The bundled
-   [`nginx.conf`](../nginx.conf) is a working reference.
+   [`nginx.conf`](https://github.com/firsttris/reactive-volcano-app/blob/main/nginx.conf) is a working reference.
 
 ## Updates
 
@@ -184,7 +184,7 @@ while a device is connected.
 | Image | [`tristanteu/reactive-volcano-app`](https://hub.docker.com/r/tristanteu/reactive-volcano-app) |
 | Tags | `latest`, `x.y.z`, `x.y` for releases; `edge` for manual builds from `main` |
 | Platforms | `linux/amd64`, `linux/arm64` |
-| Base | `nginxinc/nginx-unprivileged:1.30.6-alpine` (nginx without root, the stable branch), built in an `oven/bun:1.4.5-alpine` stage ([`Dockerfile`](../Dockerfile)) |
+| Base | `nginxinc/nginx-unprivileged:1.30.6-alpine` (nginx without root, the stable branch), built in an `oven/bun:1.4.5-alpine` stage ([`Dockerfile`](https://github.com/firsttris/reactive-volcano-app/blob/main/Dockerfile)) |
 | Port | `8080` inside the container |
 | User | `nginx` (uid 101), not root |
 | Volumes, environment | none needed |

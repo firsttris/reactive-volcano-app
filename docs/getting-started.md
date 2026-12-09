@@ -21,7 +21,7 @@ Linux and iOS, connecting, installing the app on your home screen and how update
 ## What you need
 
 - A **compatible device**: Volcano Hybrid, Venty, Veazy or Crafty / Crafty+ (see the
-  [feature table](../README.md#which-device-can-do-what)). Older Volcano models without Bluetooth (Classic, Digit) cannot
+  [feature table](https://github.com/firsttris/reactive-volcano-app/blob/main/README.md#which-device-can-do-what)). Older Volcano models without Bluetooth (Classic, Digit) cannot
   be controlled.
 - A computer, phone or tablet with **Bluetooth Low Energy** (Bluetooth 4.0 or newer).
 - A **browser with Web Bluetooth** (below).
