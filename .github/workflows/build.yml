@@ -49,6 +49,10 @@ jobs:
       - name: Lint
         run: bunx biome ci --reporter=github .
 
+      # Fails on Solid 1.x forms (docs/solid-2.0/MIGRATION.md)
+      - name: Solid 2.0 check
+        run: bun scripts/solid2.ts
+
       - name: Unit tests
         run: bun run test
 

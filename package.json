@@ -9,7 +9,7 @@
     "dev": "bun --bun vite --host",
     "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
     "typecheck": "bun run i18n && tsc --noEmit && tsc -p tsconfig.node.json",
-    "lint": "biome check .",
+    "lint": "biome check . && bun scripts/solid2.ts",
     "lint:fix": "biome check --write .",
     "build": "bun run typecheck && bun --bun vite build --base=/reactive-volcano-app/",
     "build:root": "bun run typecheck && bun --bun vite build",

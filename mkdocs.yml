@@ -18,8 +18,10 @@ docs_dir: docs
 # Pages as usage.html instead of usage/: the relative image paths of the <img>
 # tags, which must also work on GitHub, then stay correct
 use_directory_urls: false
+# The copied Solid 2.0 reference (docs/solid-2.0/README.md) is for developers, not part of the website
 exclude_docs: |
   hooks/
+  solid-2.0/
 # A broken link or anchor fails the build (mkdocs build --strict)
 validation:
   links:
