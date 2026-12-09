@@ -96,6 +96,33 @@ describe("Venty/Veazy protocol", () => {
       ).toBe(false);
     });
 
+    it("removes the boost offset from the Veazy's target in boost", () => {
+      const response = parseResponse(statusFrame, "VEAZY");
+      expect(
+        response?.command === Command.STATUS && response.data.targetTemp
+      ).toBe(175);
+    });
+
+    it("removes the superboost offset from the Veazy's target in superboost", () => {
+      const response = parseResponse(
+        frame({ 0: Command.STATUS, 4: 0x3a, 5: 0x07, 6: 10, 7: 15, 11: 3 }),
+        "VEAZY"
+      );
+      expect(
+        response?.command === Command.STATUS && response.data.targetTemp
+      ).toBe(170);
+    });
+
+    it("keeps the Veazy's target as reported in normal mode", () => {
+      const response = parseResponse(
+        frame({ 0: Command.STATUS, 4: 0x3a, 5: 0x07, 6: 10, 7: 15, 11: 1 }),
+        "VEAZY"
+      );
+      expect(
+        response?.command === Command.STATUS && response.data.targetTemp
+      ).toBe(185);
+    });
+
     it("reads Fahrenheit from settings bit 0", () => {
       const response = parseResponse(
         frame({ 0: Command.STATUS, 14: SettingsBit.UNIT_FAHRENHEIT }),

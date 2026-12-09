@@ -170,6 +170,26 @@ const uint24 = (value: DataView, offset: number) =>
   value.getUint8(offset + 1) * 256 +
   value.getUint8(offset + 2) * 65536;
 
+/**
+ * The base temperature, without boost. In boost and superboost the Veazy
+ * reports the set point it heats to, base plus offset, in bytes 4–5; the
+ * Venty reports the base temperature in every mode.
+ */
+const baseTemperature = (
+  reportedTarget: number,
+  heaterMode: number,
+  boostTemp: number,
+  superBoostTemp: number,
+  model: VentyVeazyModel
+) => {
+  if (model !== "VEAZY") return reportedTarget;
+  if (heaterMode === HeaterMode.BOOST) return reportedTarget - boostTemp;
+  if (heaterMode === HeaterMode.SUPERBOOST) {
+    return reportedTarget - superBoostTemp;
+  }
+  return reportedTarget;
+};
+
 export const parseStatus = (
   value: DataView,
   model: VentyVeazyModel
@@ -177,15 +197,25 @@ export const parseStatus = (
   if (value.byteLength < 15) return null;
   const settings = value.getUint8(14);
   const boostVisualizationBit = !!(settings & SettingsBit.BOOST_VISUALIZATION);
+  const reportedTarget = Math.round(value.getUint16(4, true) / 10);
+  const boostTemp = value.getUint8(6);
+  const superBoostTemp = value.getUint8(7);
+  const heaterMode = value.getUint8(11);
   return {
     currentTemp: Math.round(value.getUint16(2, true) / 10),
-    targetTemp: Math.round(value.getUint16(4, true) / 10),
-    boostTemp: value.getUint8(6),
-    superBoostTemp: value.getUint8(7),
+    targetTemp: baseTemperature(
+      reportedTarget,
+      heaterMode,
+      boostTemp,
+      superBoostTemp,
+      model
+    ),
+    boostTemp,
+    superBoostTemp,
     batteryLevel: value.getUint8(8),
     // The two bytes are added, not combined into a uint16
     autoShutdownTimer: value.getUint8(9) + value.getUint8(10),
-    heaterMode: value.getUint8(11),
+    heaterMode,
     isCharging: value.getUint8(13) > 0,
     isCelsius: !(settings & SettingsBit.UNIT_FAHRENHEIT),
     setpointReached: !!(settings & SettingsBit.SETPOINT_REACHED),
