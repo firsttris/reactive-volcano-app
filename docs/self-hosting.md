@@ -194,4 +194,4 @@ How images are built and published: [Releases & deployment](releases.md).
 
 ---
 
-Next: [Troubleshooting](troubleshooting.md) · [Privacy & security](privacy-security.md) · [Documentation index](README.md)
+Next: [Troubleshooting](troubleshooting.md) · [Privacy & security](privacy-security.md) · [Documentation index](overview.md)

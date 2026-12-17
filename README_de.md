@@ -24,6 +24,10 @@ Kein App-Store, kein Konto, kein Server: Seite öffnen, verbinden, fertig. Deine
 
 ▶️ **[App öffnen](https://firsttris.github.io/reactive-volcano-app/)**: in Chrome, Edge oder Opera, ohne Installation
 
+🖼️ **[Rundgang in Bildern](https://firsttris.github.io/reactive-volcano-app/docs/)**: Steuerung, Workflows, Boost und Einstellungen, ohne Gerät in der Hand
+
+🤖 **Von einem Agenten einrichten lassen**: für deine eigene Instanz gibst du Claude Code oder einem anderen Coding-Agenten dieses Repository und SSH-Zugang zu deinem Server, siehe [Loslegen](#loslegen)
+
 <sub>English: [README.md](README.md)</sub>
 
 </div>
@@ -113,7 +117,7 @@ Boost, Helligkeit und Akku funktionieren, der Rest wird ausgeblendet.
   <tr>
     <td><img src="docs/screenshot-venty-settings.png" alt="Einstellungen des Handgeräts: Helligkeit, Vibration, Boost, Öko-Laden"><br><sub><b>Handgerät</b>: Boost und Öko-Laden</sub></td>
     <td><img src="docs/screenshot-crafty-settings.png" alt="Einstellungen des Crafty"><br><sub><b>Crafty</b>: Abschaltzeit, LED, Bluetooth</sub></td>
-    <td><img src="docs/screenshot-volcano-light.png" alt="Die Steuerung im hellen Modus"><br><sub><b>Hell</b>: folgt deinem System</sub></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-volcano.png"><img src="docs/screenshot-volcano-light.png" alt="Die Steuerung des Tischgeräts: aktuelle Temperatur, Ziel mit Voreinstellungen, Heizung und Pumpe"></picture><br><sub><b>Steuerung</b>: hell oder dunkel, folgt deinem System</sub></td>
   </tr>
 </table>
 

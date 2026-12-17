@@ -113,4 +113,4 @@ Before tagging:
 
 ---
 
-Next: [Self-hosting](self-hosting.md) · [Development](development.md) · [Documentation index](README.md)
+Next: [Self-hosting](self-hosting.md) · [Development](development.md) · [Documentation index](overview.md)

@@ -262,4 +262,4 @@ picked up promptly. The Docker build writes `.gz` copies of all text files
 
 ---
 
-Next: [Bluetooth protocol](protocol.md) · [Development](development.md) · [Documentation index](README.md)
+Next: [Bluetooth protocol](protocol.md) · [Development](development.md) · [Documentation index](overview.md)

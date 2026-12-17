@@ -1,0 +1,72 @@
+{#- For search engines and the preview when a link is shared (messengers, mail, social networks).
+    Title and description come from each page's front matter (`title:`, `description:`), otherwise
+    from site_name and site_description; the theme sets <title> and <meta name="description"> itself
+    from the same values. The picture is docs/social-preview.png (1280 x 640, scripts/social-preview);
+    a page can name its own with `image:`. Same template as Funkloch (firsttris/funkloch) and Haben
+    (Speicherstadt/haben, overrides/main.html). -#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {%- set seo_title = (page.meta.title if page and page.meta and page.meta.title else page.title) if page else config.site_name -%}
+  {%- set seo_description = page.meta.description if page and page.meta and page.meta.description else config.site_description -%}
+  {%- set seo_image = config.site_url ~ (page.meta.image if page and page.meta and page.meta.image else "social-preview.png") -%}
+  {%- set seo_url = page.canonical_url if page and page.canonical_url else config.site_url -%}
+  {#- Zensical knows neither page.is_homepage nor page.file, only url and canonical_url -#}
+  {%- set is_home = page and page.url == "index.html" -%}
+  {%- if not page or not page.canonical_url %}
+    {#- The 404 page (without canonical_url) does not belong in the index -#}
+    <meta name="robots" content="noindex">
+  {%- endif %}
+  <meta property="og:type" content="{{ 'website' if is_home else 'article' }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ seo_title }} · {{ config.site_name }}">
+  <meta property="og:description" content="{{ seo_description }}">
+  <meta property="og:url" content="{{ seo_url }}">
+  <meta property="og:image" content="{{ seo_image }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="{{ config.site_name }}: control screens for the Volcano Hybrid, Venty and Crafty in the browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title }} · {{ config.site_name }}">
+  <meta name="twitter:description" content="{{ seo_description }}">
+  <meta name="twitter:image" content="{{ seo_image }}">
+  {%- if is_home %}
+  {#- Structured data (https://schema.org/WebApplication, https://schema.org/WebSite): search engines
+      recognise the app as a free web application and this site as its documentation. -#}
+  <script type="application/ld+json">
+    {{ {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": config.site_url ~ "#website",
+          "name": config.site_name,
+          "url": config.site_url,
+          "inLanguage": "en",
+          "description": config.site_description
+        },
+        {
+          "@type": "WebApplication",
+          "@id": config.site_url ~ "#software",
+          "name": config.site_name,
+          "url": "https://firsttris.github.io/reactive-volcano-app/",
+          "description": config.site_description,
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Any browser with Web Bluetooth (Chrome, Edge, Opera; Bluefy on iOS)",
+          "browserRequirements": "Requires Web Bluetooth",
+          "inLanguage": ["en", "de"],
+          "isAccessibleForFree": true,
+          "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+          "image": seo_image,
+          "downloadUrl": "https://hub.docker.com/r/tristanteu/reactive-volcano-app",
+          "installUrl": config.site_url ~ "getting-started.html",
+          "softwareHelp": config.site_url ~ "overview.html",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+          "sameAs": [config.repo_url]
+        }
+      ]
+    } | tojson }}
+  </script>
+  {%- endif %}
+{% endblock %}

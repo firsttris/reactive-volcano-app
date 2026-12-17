@@ -82,4 +82,4 @@ for this repository, or contact the maintainer through the GitHub profile.
 
 ---
 
-Next: [Legal notice](legal.md) · [Architecture](architecture.md) · [Documentation index](README.md)
+Next: [Legal notice](legal.md) · [Architecture](architecture.md) · [Documentation index](overview.md)

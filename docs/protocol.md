@@ -228,4 +228,4 @@ them further.
 
 ---
 
-Next: [Architecture](architecture.md) · [Development](development.md#adding-a-device) · [Documentation index](README.md)
+Next: [Architecture](architecture.md) · [Development](development.md#adding-a-device) · [Documentation index](overview.md)

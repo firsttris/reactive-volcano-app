@@ -24,6 +24,10 @@ No app store, no account, no server: open the page, connect, done. Your data sta
 
 ▶️ **[Open the app](https://firsttris.github.io/reactive-volcano-app/)**: in Chrome, Edge or Opera, nothing to install
 
+🖼️ **[Tour in pictures](https://firsttris.github.io/reactive-volcano-app/docs/)**: control, workflows, boost and settings, without a device at hand
+
+🤖 **Let an agent set it up**: for your own instance, give Claude Code or another coding agent this repository and SSH access to your server, see [Get started](#get-started)
+
 <sub>Deutsch: [README_de.md](README_de.md)</sub>
 
 </div>
@@ -112,7 +116,7 @@ brightness and battery work, the rest is hidden.
   <tr>
     <td><img src="docs/screenshot-venty-settings.png" alt="Settings for the portable: LED brightness, vibration, boost options and eco charging"><br><sub><b>Portable settings</b>: boost and eco charging</sub></td>
     <td><img src="docs/screenshot-crafty-settings.png" alt="Settings for the Crafty: brightness, shutdown time, permanent Bluetooth, charge LED"><br><sub><b>Crafty settings</b>: shutdown, LED, Bluetooth</sub></td>
-    <td><img src="docs/screenshot-volcano-light.png" alt="The control screen in light mode"><br><sub><b>Light mode</b>: follows your system</sub></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-volcano.png"><img src="docs/screenshot-volcano-light.png" alt="The control screen of the desktop vaporizer: current temperature, target with presets, heater and pump"></picture><br><sub><b>Control</b>: light or dark, follows your system</sub></td>
   </tr>
 </table>
 

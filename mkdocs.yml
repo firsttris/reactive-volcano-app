@@ -25,7 +25,8 @@ exclude_docs: |
 # A broken link or anchor fails the build (zensical build --strict)
 
 nav:
-  - Overview: README.md
+  - Start: index.md
+  - Overview: overview.md
   - For users:
       - Getting started: getting-started.md
       - Usage: usage.md
@@ -44,6 +45,8 @@ nav:
 
 theme:
   name: material
+  # Preview image when a link is shared, structured data on the start page (overrides/main.html)
+  custom_dir: overrides
   language: en
   logo: assets/icon.svg
   favicon: assets/favicon.png
@@ -82,6 +85,7 @@ theme:
 
 extra_css:
   - assets/stylesheets/extra.css
+  - assets/stylesheets/startseite.css
 
 plugins:
   # Zensical implements many MkDocs plugins itself, git-revision-date-localized (date under the page)
