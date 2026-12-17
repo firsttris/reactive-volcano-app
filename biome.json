@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.github"]
+    "includes": ["**", "!**/.github", "!overrides"]
   },
   "formatter": {
     "indentStyle": "space",

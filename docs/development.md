@@ -285,4 +285,4 @@ not read it from the repository. Render it again after `bun run screenshots` or 
 
 ---
 
-Next: [Testing](testing.md) · [Architecture](architecture.md) · [Documentation index](README.md)
+Next: [Testing](testing.md) · [Architecture](architecture.md) · [Documentation index](overview.md)

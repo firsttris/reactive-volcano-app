@@ -107,7 +107,19 @@ jobs:
 
       # Without git history the date is missing without failing the build; it shows here
       - name: Check the last updated date
-        run: grep -q 'class="last-updated"' site/index.html
+        run: grep -q 'class="last-updated"' site/overview.html
+
+      # The home page is the product page; the former overview stays in the navigation
+      - name: Check the start page
+        run: |
+          grep -q 'class="showcase-hero"' site/index.html
+          test -f site/overview.html
+
+      # Preview when a link is shared on every page, structured data on the home page (overrides/main.html)
+      - name: Check Open Graph and JSON-LD
+        run: |
+          test -z "$(grep -L 'property="og:image"' site/*.html)"
+          grep -q 'application/ld+json' site/index.html
 
       # Files outside docs/ are linked with their GitHub URL, as the website cannot serve them;
       # --strict only catches relative links to Markdown files. docs/solid-2.0 is a copied reference,

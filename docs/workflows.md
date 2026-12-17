@@ -144,4 +144,4 @@ the [legal notice](legal.md#safety-and-intended-use).
 
 ---
 
-Next: [Usage](usage.md) · [Architecture](architecture.md#workflows) · [Documentation index](README.md)
+Next: [Usage](usage.md) · [Architecture](architecture.md#workflows) · [Documentation index](overview.md)

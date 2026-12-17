@@ -119,4 +119,4 @@ see [Self-hosting](self-hosting.md#updates).
 
 ---
 
-Next: [Usage](usage.md) · [Troubleshooting](troubleshooting.md) · [Documentation index](README.md)
+Next: [Usage](usage.md) · [Troubleshooting](troubleshooting.md) · [Documentation index](overview.md)

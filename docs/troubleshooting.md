@@ -133,4 +133,4 @@ cannot be supported. Support for others requires their Bluetooth protocol, see
 
 ---
 
-Next: [Getting started](getting-started.md) · [Documentation index](README.md)
+Next: [Getting started](getting-started.md) · [Documentation index](overview.md)
