@@ -94,6 +94,27 @@ export const useWorkflow = () => {
   ) =>
     updateWorkflow(workflowId, (workflow) => ({ ...workflow, workflowSteps }));
 
+  /** Deletes a step and returns a function that puts only this step back */
+  const deleteWorkflowStep = (workflowId: string, stepId: string) => {
+    const steps = stepsOf(workflowId);
+    const index = steps.findIndex((step) => step.id === stepId);
+    if (index === -1) return undefined;
+    const deleted = steps[index];
+    const change = (update: (steps: WorkflowStep[]) => WorkflowStep[]) =>
+      updateWorkflow(workflowId, (workflow) => ({
+        ...workflow,
+        workflowSteps: update(workflow.workflowSteps),
+      }));
+    change((list) => list.filter((step) => step.id !== stepId));
+    return () => {
+      change((list) => [
+        ...list.slice(0, index),
+        deleted,
+        ...list.slice(index),
+      ]);
+    };
+  };
+
   const editWorkflowStepInList = (workflowId: string, step: WorkflowStep) =>
     updateWorkflow(workflowId, (workflow) => ({
       ...workflow,
@@ -179,7 +200,7 @@ export const useWorkflow = () => {
     deleteWorkflowFromList,
     editWorkflowStepInList,
     workflowList,
-    updateWorkflowStepsInList,
+    deleteWorkflowStep,
     addNewWorkflowStep,
     renameWorkflow,
     exportWorkflow,

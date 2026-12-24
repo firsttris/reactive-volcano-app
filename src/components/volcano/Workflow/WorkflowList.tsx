@@ -28,7 +28,7 @@ export const WorkflowList = () => {
   const {
     stepsOf,
     workflowList,
-    updateWorkflowStepsInList,
+    deleteWorkflowStep,
     addNewWorkflowStep,
     editWorkflowStepInList,
   } = useWorkflowContext();
@@ -60,16 +60,12 @@ export const WorkflowList = () => {
 
   // Changes are saved right away; a deleted step can be put back
   const deleteStep = (stepId: string, number: number) => {
-    const id = workflowId();
-    const before = workflowSteps();
-    updateWorkflowStepsInList(
-      id,
-      before.filter((step) => step.id !== stepId)
-    );
+    const undo = deleteWorkflowStep(workflowId(), stepId);
+    if (!undo) return;
     showToast({
       message: m.workflow_stepDeleted({ number }),
       actionLabel: m.common_undo(),
-      onAction: () => updateWorkflowStepsInList(id, before),
+      onAction: undo,
     });
   };
 
