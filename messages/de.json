@@ -260,6 +260,6 @@
   "workflow_defaultMild": "Mild",
   "workflow_defaultStrong": "Kräftig",
   "offline_title": "Ohne Gerät",
-  "offline_tryDemo": "Demo ausprobieren",
-  "connection_demo": "Demo, kein echtes Gerät"
+  "connection_demo": "Demo, kein echtes Gerät",
+  "offline_demo": "Demo"
 }

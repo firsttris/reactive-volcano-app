@@ -4,8 +4,10 @@ import { expect, test } from "./helpers/fixtures";
 
 const startDemo = async (page: Page, device: string) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try the demo" }).click();
-  await page.getByRole("menuitem", { name: device }).click();
+  await page
+    .getByRole("group", { name: "Demo" })
+    .getByRole("button", { name: device })
+    .click();
   await expect(page.getByText("Demo, no real device")).toBeVisible();
 };
 
@@ -13,7 +15,7 @@ test.describe("Demo ohne Gerät", () => {
   test("sollte einen Volcano aufheizen und eine Voreinstellung ändern", async ({
     page,
   }) => {
-    await startDemo(page, "Volcano Hybrid");
+    await startDemo(page, "Volcano");
     await page.getByRole("button", { name: /^Heater/ }).click();
     await expect(page.getByText("Heating up")).toBeVisible();
     await expect(page.getByRole("progressbar")).toContainText(/3\d|4\d/);
@@ -23,7 +25,7 @@ test.describe("Demo ohne Gerät", () => {
     await page.getByRole("button", { name: "170°" }).click();
     await expect(page.getByRole("button", { name: "186°" })).toBeVisible();
     await page.reload();
-    await startDemo(page, "Volcano Hybrid");
+    await startDemo(page, "Volcano");
     await expect(page.getByRole("button", { name: "186°" })).toBeVisible();
     await expect(page.getByRole("button", { name: "170°" })).toHaveCount(0);
   });
@@ -43,7 +45,7 @@ test.describe("Demo ohne Gerät", () => {
   });
 
   test("sollte die Crafty zeigen und wieder verlassen", async ({ page }) => {
-    await startDemo(page, "Crafty+");
+    await startDemo(page, "Crafty");
     await expect(page.getByRole("button", { name: /^Heater/ })).toBeVisible();
     await page.getByRole("button", { name: "Disconnect" }).click();
     await page

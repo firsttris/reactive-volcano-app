@@ -1,19 +1,20 @@
+import { For } from "solid-js";
+import type { DemoFamily } from "../devices/demo";
 import { m } from "../paraglide/messages";
 import { useBluetooth } from "../provider/BluetoothProvider";
 import { buildRoute } from "../routes";
 import {
   RotateCcwClock as History,
   List as ListIcon,
-  Play,
   SlidersHorizontal,
 } from "./icons";
 import { Button } from "./ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+
+const DEMOS: { family: DemoFamily; name: string }[] = [
+  { family: "volcano", name: "Volcano" },
+  { family: "ventyVeazy", name: "Venty" },
+  { family: "crafty", name: "Crafty" },
+];
 
 /** What the connect screen offers without a device: demo and stored data */
 export const WithoutDevice = () => {
@@ -26,23 +27,23 @@ export const WithoutDevice = () => {
       <h2 id="without-device" class="text-center text-muted-foreground text-xs">
         {m.offline_title()}
       </h2>
-      <DropdownMenu>
-        <DropdownMenuTrigger as={Button} variant="outline" class="w-full">
-          <Play />
-          {m.offline_tryDemo()}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onSelect={() => connectDemo("volcano")}>
-            Volcano Hybrid
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => connectDemo("ventyVeazy")}>
-            Venty
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => connectDemo("crafty")}>
-            Crafty+
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <fieldset class="flex items-center gap-2 rounded-2xl border bg-card py-2 pr-2 pl-4">
+        <legend class="sr-only">{m.offline_demo()}</legend>
+        <span class="flex-1 font-medium text-sm" aria-hidden="true">
+          {m.offline_demo()}
+        </span>
+        <For each={DEMOS}>
+          {(demo) => (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => connectDemo(demo.family)}
+            >
+              {demo.name}
+            </Button>
+          )}
+        </For>
+      </fieldset>
       <nav class="grid grid-cols-3 gap-2" aria-labelledby="without-device">
         <Button
           as="a"

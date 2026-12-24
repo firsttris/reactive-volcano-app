@@ -1,11 +1,15 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import legacy from "@vitejs/plugin-legacy";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  build: {
+    // The first browsers with CSS cascade layers. Tailwind puts every style
+    // into one, so older browsers would show the app without any styling.
+    target: ["chrome99", "edge99", "firefox97", "safari15.4"],
+  },
   plugins: [
     // messages/{en,de}.json → src/paraglide (typed message functions). No
     // backend: the language chosen in the settings, else the one of the browser,
@@ -21,9 +25,6 @@ export default defineConfig({
           ? "message-modules"
           : "locale-modules",
       strategy: ["localStorage", "preferredLanguage", "baseLocale"],
-    }),
-    legacy({
-      targets: ["iOS >= 10", "Safari >= 10"],
     }),
     solid(),
     tailwindcss(),
@@ -83,8 +84,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Fonts belong to the offline copy; the legacy bundles only serve
-        // browsers without service workers. Screenshots, the 512 px icons and
+        // Fonts belong to the offline copy. Screenshots, the 512 px icons and
         // the Apple touch icon are only read when installing, which needs a
         // connection anyway (pwa-192x192.png stays: notifications use it)
         globPatterns: ["**/*.{js,css,html,svg,png,ico}", "**/*latin*.woff2"],
@@ -93,7 +93,6 @@ export default defineConfig({
         // answer it with the app's index.html
         navigateFallbackDenylist: [/\/docs\//],
         globIgnores: [
-          "**/*-legacy-*.js",
           "screenshots/**",
           "*-512x512.png",
           "apple-touch-icon.png",
