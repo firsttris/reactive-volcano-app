@@ -235,4 +235,17 @@ describe("useWorkflowScheduler", () => {
     await scheduler.stopWorkflow();
     expect(onSwitchOffFailed).toHaveBeenCalledOnce();
   });
+
+  it("does not leave the pump on when started again while pumping", async () => {
+    const { scheduler } = start([step(180, 0, 30)]);
+    device.state.currentTemp = 180;
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(device.pump).toBe(true);
+
+    scheduler.startWorkflow();
+    device.state.currentTemp = 100;
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(scheduler.phase()?.type).toBe("heating");
+    expect(device.pump).toBe(false);
+  });
 });
