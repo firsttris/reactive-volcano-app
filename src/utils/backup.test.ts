@@ -55,3 +55,21 @@ it("merges sessions without duplicates, newest first", () => {
     )
   ).toEqual(["b", "a"]);
 });
+
+it("restores a workflow with more steps than a share link may hold", () => {
+  const step = {
+    temperature: 185,
+    holdTimeInSeconds: 0,
+    pumpTimeInSeconds: 5,
+  };
+  const workflows = [
+    { name: "Long", workflowSteps: Array.from({ length: 51 }, () => step) },
+  ];
+  const file = toBackupFile(
+    { workflows, sessions: [], presets: {} },
+    new Date()
+  );
+  expect(parseBackupFile(JSON.parse(JSON.stringify(file)))?.workflows).toEqual(
+    workflows
+  );
+});
