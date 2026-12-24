@@ -5,6 +5,7 @@ import {
   createVolcanoStore,
   type VolcanoStore,
 } from "../devices/volcano/store";
+import { useCommandFailure } from "../hooks/useCommandFailure";
 import { useBluetooth } from "./BluetoothProvider";
 
 const VolcanoContext = createContext<VolcanoStore>();
@@ -15,9 +16,10 @@ const VolcanoStoreProvider = (props: {
 }) => {
   // Read once on purpose: one store per driver instance
   const { reportStartFailure } = useBluetooth();
-  const store = createVolcanoStore(props.driver, (error) =>
-    reportStartFailure(props.driver, error)
-  );
+  const store = createVolcanoStore(props.driver, {
+    onStartFailed: (error) => reportStartFailure(props.driver, error),
+    onCommandFailed: useCommandFailure(),
+  });
   return <VolcanoContext value={store}>{props.children}</VolcanoContext>;
 };
 

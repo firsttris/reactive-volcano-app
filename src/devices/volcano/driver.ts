@@ -19,7 +19,7 @@ import {
   encodeUint16,
   parseCurrentTemperature,
   parseShortText,
-  parseTemperature,
+  parseTargetTemperature,
   parseText,
   parseUint16,
   Register2Bit,
@@ -67,7 +67,7 @@ interface Characteristics {
 }
 
 const readers: Partial<Record<keyof Characteristics, Reader<VolcanoValues>>> = {
-  targetTemp: (v) => ({ targetTemp: parseTemperature(v) }),
+  targetTemp: (v) => ({ targetTemp: parseTargetTemperature(v) }),
   currentTemp: (v) => {
     const currentTemp = parseCurrentTemperature(v);
     return currentTemp === null ? {} : { currentTemp };
@@ -98,6 +98,8 @@ export interface VolcanoDriver {
   subscribe(listener: UpdateListener<VolcanoValues>): () => void;
   /** Reads all values and enables notifications */
   start(): Promise<void>;
+  /** Reads all values again, e.g. after a failed write */
+  refresh(): Promise<void>;
   setTargetTemperature(celsius: number): Promise<void>;
   heaterOn(): Promise<void>;
   heaterOff(): Promise<void>;
@@ -135,6 +137,7 @@ export const createVolcanoDriver = (
     info,
     subscribe: device.subscribe,
     start: device.start,
+    refresh: device.refresh,
     setTargetTemperature: (celsius) =>
       device.write("targetTemp", encodeTargetTemperature(celsius)),
     heaterOn: () => device.write("heaterOn", encodeCommand()),

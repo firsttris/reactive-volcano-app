@@ -52,6 +52,7 @@ metres), and on Android that Location / Nearby devices permission is granted to 
 | *Connection failed* right after choosing the device | the device was grabbed by another phone in between, or the OS cached a stale pairing. Remove the device from the OS Bluetooth settings (the app does not need pairing) and try again |
 | *Connection lost* during use | out of range, device switched off, auto-shutdown, or the phone suspended the browser. Reconnect |
 | Works once, then not again | close other tabs that use the app; only one page can hold the connection |
+| The page stays blank or has no styling | the browser is too old, see [Browsers](getting-started.md#browsers) |
 | `GATT operation failed` in the console | usually a busy or sleeping device; reconnect. If it persists, restart the device |
 | Windows: device found, connection hangs | update the Bluetooth driver; some older adapters handle BLE poorly |
 | *Connect <device>* (last used) shows *not reachable*, while *Search for device* finds it | the system connects a known device only after it has recently seen it advertise. On Windows, macOS and Android the app watches for the device (*In range* on the button) and connects once it shows up; if it does not, *Search for device* scans afresh. See below for Linux |
@@ -82,10 +83,12 @@ device reliably. After a dropped connection the app retries three times (after 2
 
 ## Workflows
 
-- **Workflow stops when the phone locks**: the workflow runs in the browser. Keep the app in front;
-  the app already keeps the screen on while it runs.
+- **Workflow stops or takes longer when the phone locks**: the workflow runs in the browser. Keep the
+  app in front; the app already keeps the screen on while it runs.
+- **Workflow is paused after a reconnect**: the connection dropped during a step. Tap *Resume* to repeat
+  that step ([Workflows](workflows.md#running-pausing-stopping)).
 - **Workflows are gone**: they live in this browser's storage. A different browser, a private window or
-  clearing site data starts fresh. Export them to keep a copy ([Workflows](workflows.md#where-workflows-are-stored)).
+  clearing site data starts fresh. Save a [backup](usage.md#app-settings-and-backup) to keep a copy.
 - **Import says *Invalid workflow file***: check the [file format](workflows.md#file-format); every step
   needs the three numeric fields.
 

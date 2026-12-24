@@ -78,6 +78,15 @@ const connect = async (page: Page, url: RegExp) => {
   await page.waitForTimeout(1500);
 };
 
+/** Otherwise the simulated Volcano is at its target at once */
+const stayBelowTarget = (page: Page) =>
+  page.evaluate(() => {
+    const bluetooth = navigator.bluetooth as unknown as {
+      _keepTemperature: boolean;
+    };
+    bluetooth._keepTemperature = true;
+  });
+
 test("connect", async ({ page, bluetoothDevice }) => {
   await bluetoothDevice("VOLCANO");
   await page.goto("/");
@@ -88,6 +97,7 @@ test("connect", async ({ page, bluetoothDevice }) => {
 test("volcano", async ({ page, bluetoothDevice }) => {
   await bluetoothDevice("VOLCANO");
   await connect(page, /volcano/);
+  await stayBelowTarget(page);
   await page.getByRole("button", { name: "210°" }).click();
   await page.getByText("Heater", { exact: true }).click();
   await page.waitForTimeout(800);
@@ -131,6 +141,7 @@ test("light mode", async ({ page, bluetoothDevice }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await bluetoothDevice("VOLCANO");
   await connect(page, /volcano/);
+  await stayBelowTarget(page);
   await page.getByRole("button", { name: "210°" }).click();
   await page.getByText("Heater", { exact: true }).click();
   await page.waitForTimeout(800);

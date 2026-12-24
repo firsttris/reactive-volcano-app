@@ -41,6 +41,17 @@ export const fromDisplayTemperature = (
   isCelsius: boolean
 ): number => (isCelsius ? value : Math.round(((value - 32) / 1.8) * 10) / 10);
 
+/** The temperature one or more whole degrees away, in the device unit */
+export const stepTemperature = (
+  celsius: number,
+  change: number,
+  isCelsius: boolean
+) =>
+  fromDisplayTemperature(
+    toDisplayTemperature(celsius, isCelsius) + change,
+    isCelsius
+  );
+
 /** A temperature stored in °C, formatted in the device unit, e.g. "365 °F" */
 export const formatTemperature = (celsius: number, isCelsius: boolean) =>
   `${toDisplayTemperature(celsius, isCelsius)} °${isCelsius ? "C" : "F"}`;

@@ -5,6 +5,7 @@ import {
   createVentyVeazyStore,
   type VentyVeazyStore,
 } from "../devices/ventyVeazy/store";
+import { useCommandFailure } from "../hooks/useCommandFailure";
 import { useBluetooth } from "./BluetoothProvider";
 
 const VentyVeazyContext = createContext<VentyVeazyStore>();
@@ -15,9 +16,10 @@ const VentyVeazyStoreProvider = (props: {
 }) => {
   // Read once on purpose: one store per driver instance
   const { reportStartFailure } = useBluetooth();
-  const store = createVentyVeazyStore(props.driver, (error) =>
-    reportStartFailure(props.driver, error)
-  );
+  const store = createVentyVeazyStore(props.driver, {
+    onStartFailed: (error) => reportStartFailure(props.driver, error),
+    onCommandFailed: useCommandFailure(),
+  });
   return <VentyVeazyContext value={store}>{props.children}</VentyVeazyContext>;
 };
 

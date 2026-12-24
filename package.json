@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite --host",
-    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
+    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy localStorage preferredLanguage baseLocale",
     "typecheck": "bun run i18n && tsc --noEmit && tsc -p tsconfig.node.json",
     "lint": "biome check . && bun scripts/solid2.ts",
     "lint:fix": "biome check --write .",
@@ -52,7 +52,6 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.0.0",
     "@types/web-bluetooth": "^0.0.22",
-    "@vitejs/plugin-legacy": "^8.2.3",
     "@vitest/coverage-v8": "^5.0.3",
     "@vitest/ui": "^5.0.3",
     "tailwindcss": "^4.3.3",

@@ -24,28 +24,35 @@ const ToastContext = createContext<(options: ToastOptions) => void>();
 /** Shows one short message at a time, optionally with an action (e.g. undo) */
 export const ToastProvider = (props: { children: JSX.Element }) => {
   const [toast, setToast] = createSignal<ToastOptions>();
+  // For the timer: a read right after a write still gives the old toast
+  let shown: ToastOptions | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(timer));
 
+  const hide = () => {
+    clearTimeout(timer);
+    shown = undefined;
+    setToast(undefined);
+  };
+
   const startTimer = () => {
     clearTimeout(timer);
-    const current = toast();
-    if (!current || current.persistent) return;
+    if (!shown || shown.persistent) return;
     timer = setTimeout(
-      () => setToast(undefined),
-      current.actionLabel ? ACTION_TOAST_DURATION_MS : TOAST_DURATION_MS
+      hide,
+      shown.actionLabel ? ACTION_TOAST_DURATION_MS : TOAST_DURATION_MS
     );
   };
 
   const show = (options: ToastOptions) => {
+    shown = options;
     setToast(options);
     startTimer();
   };
 
   const runAction = () => {
     const current = toast();
-    clearTimeout(timer);
-    setToast(undefined);
+    hide();
     current?.onAction?.();
   };
 
@@ -67,7 +74,7 @@ export const ToastProvider = (props: { children: JSX.Element }) => {
             <Show when={current().actionLabel}>
               <button
                 type="button"
-                class="h-8 shrink-0 rounded-lg px-3 font-semibold text-primary transition-colors hover:bg-primary-soft"
+                class="h-8 shrink-0 rounded-lg px-3 font-semibold text-primary-text transition-colors hover:bg-primary-soft"
                 onClick={runAction}
               >
                 {current().actionLabel}

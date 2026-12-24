@@ -11,8 +11,9 @@ import {
 import { deviceLabel } from "../components/AppHeader";
 import { useWakeLock } from "../hooks/utils/useWakeLock";
 import { m } from "../paraglide/messages";
-import { convertCelsiusToFahrenheit } from "../utils/bluetoothUtils";
+import { formatTemperature } from "../utils/bluetoothUtils";
 import type { TemperatureSample } from "../utils/heatProgress";
+import { readLastUnitIsCelsius, storeLastUnit } from "../utils/lastUnit";
 import { alertTargetReached } from "../utils/notify";
 import {
   type ActiveSession,
@@ -47,7 +48,8 @@ interface LiveSession {
   isCelsius: Accessor<boolean>;
 }
 
-const LiveSessionContext = createContext<LiveSession>();
+// Null without a device, where only the format is needed
+const LiveSessionContext = createContext<LiveSession | null>(null);
 
 /**
  * Keeps the recent temperature curve and records heater sessions into the
@@ -58,10 +60,11 @@ export const LiveSessionProvider = (props: {
   children: JSX.Element;
 }) => {
   const history = useHistory();
-  const { deviceInfo } = useBluetooth();
+  const { deviceInfo, isDemo } = useBluetooth();
   // A deliberate snapshot: the provider only lives while one device is
   // connected, and on disconnect deviceInfo is already reset
   const device = untrack(() => deviceLabel(deviceInfo()));
+  const demo = untrack(isDemo);
   const [samples, setSamples] = createSignal<TemperatureSample[]>([]);
   const isCelsius = () => props.reading().isCelsius ?? true;
   let active: ActiveSession | undefined;
@@ -75,15 +78,12 @@ export const LiveSessionProvider = (props: {
       (previous.current === undefined || previous.current < previous.target);
     previous = reading;
     if (!wasHeatingUp || !reading.heating || !reading.reached) return;
-    const target = isCelsius()
-      ? reading.target
-      : convertCelsiusToFahrenheit(reading.target);
     navigator.vibrate?.(200);
     alertTargetReached(
       m.heat_reached(),
       m.notify_reachedBody({
         device,
-        temperature: `${target} °${isCelsius() ? "C" : "F"}`,
+        temperature: formatTemperature(reading.target, isCelsius()),
       })
     );
   };
@@ -92,7 +92,8 @@ export const LiveSessionProvider = (props: {
     if (!active) return;
     const session = finishSession(active, device, time, crypto.randomUUID());
     active = undefined;
-    if (session) history.add(session);
+    // A demo is not worth remembering
+    if (session && !demo) history.add(session);
   };
 
   const record = (reading: LiveReading) => {
@@ -128,6 +129,13 @@ export const LiveSessionProvider = (props: {
       finish(time);
     }
   };
+
+  createEffect(
+    () => (props.reading().ready ? isCelsius() : undefined),
+    (celsius) => {
+      if (celsius !== undefined && !demo) storeLastUnit(celsius);
+    }
+  );
 
   // Keep the screen on while the device heats, on every tab
   useWakeLock(() => props.reading().heating);
@@ -167,9 +175,6 @@ export const useLiveSamples = () => {
 /** Formats a temperature in °C in the unit the connected device shows */
 export const useTemperatureFormat = () => {
   const context = useContext(LiveSessionContext);
-  return (celsius: number) => {
-    const isCelsius = context?.isCelsius() ?? true;
-    const value = isCelsius ? celsius : convertCelsiusToFahrenheit(celsius);
-    return `${value} °${isCelsius ? "C" : "F"}`;
-  };
+  return (celsius: number) =>
+    formatTemperature(celsius, context?.isCelsius() ?? readLastUnitIsCelsius());
 };

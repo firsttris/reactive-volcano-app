@@ -43,6 +43,9 @@ Web Bluetooth is a Chromium feature. Whether it works depends on browser *and* o
 | iOS, iPadOS | Bluefy | ⚙️ see [iOS and iPadOS](#ios-and-ipados) |
 | any | Firefox, Safari | ❌ no Web Bluetooth |
 
+The app needs a browser from 2022 or newer (Chrome / Edge 99, Safari 15.4). Bluefy uses the engine of iOS,
+so it needs iOS 15.4 or newer.
+
 The current state for every browser is on
 [MDN](https://developer.mozilla.org/docs/Web/API/Web_Bluetooth_API#browser_compatibility). When the app
 is opened in a browser without Web Bluetooth, the connect screen says so instead of offering the
@@ -86,11 +89,14 @@ An app added to the home screen *from Safari* cannot use Bluetooth. Use Bluefy's
 4. The app detects the device type from its name and opens the matching screen: the desktop control
    with workflows, or the portable control with boost modes and battery.
 
-Connections are not remembered between visits: browsers require a tap on *Connect* each time, so no
-web page can connect to your device without you knowing.
+Nothing connects on its own when you open the app: it always takes a tap. Where the browser remembers
+the permission, the connect screen offers the last used device directly, without the chooser.
+
+No device at hand? The connect screen also has a **demo** and opens your workflows, history and settings
+([Usage](usage.md#without-a-device)).
 
 Use the power button in the header to disconnect. If the connection drops (out of range, device
-switched off), the app returns to the connect screen and tells you the connection was lost.
+switched off), the app tries to reconnect a few times and otherwise tells you the connection was lost.
 
 ## Install as an app
 
@@ -112,8 +118,9 @@ see [Self-hosting](self-hosting.md#updates).
 
 ## Language and theme
 
-- **Language**: English or German, chosen from your browser's preferred languages. Every other
-  language falls back to English.
+- **Language**: English or German, chosen from your browser's preferred languages; every other
+  language falls back to English. Change it under *Settings → Language*. Your choice is remembered in
+  this browser.
 - **Theme**: light or dark, following your system until you switch it with the sun / moon button in the
   header. Your choice is remembered in this browser.
 

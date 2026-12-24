@@ -1,8 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { Match, Show, Switch } from "solid-js";
+import type { DeviceInfo } from "../bluetooth/openDevice";
 import { m } from "../paraglide/messages";
-import { type DeviceInfo, useBluetooth } from "../provider/BluetoothProvider";
+import { useBluetooth } from "../provider/BluetoothProvider";
 import { useDarkMode } from "../provider/DarkModeProvider";
+import { useToast } from "../provider/ToastProvider";
 import { ConnectionState, DeviceType } from "../utils/uuids";
 import {
   Bluetooth,
@@ -16,6 +18,7 @@ import {
   AlertDialog,
   AlertDialogClose,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -52,8 +55,28 @@ export const ThemeToggle = () => {
   );
 };
 
-const DisconnectButton = () => {
+/** What still runs on the device, and how to switch it off */
+export interface RunningDevice {
+  isRunning: boolean;
+  switchOff: () => Promise<void>;
+}
+
+const DisconnectButton = (props: { device?: RunningDevice }) => {
   const { disconnect } = useBluetooth();
+  const showToast = useToast();
+
+  const switchOffAndDisconnect = async () => {
+    try {
+      await props.device?.switchOff();
+    } catch (error) {
+      // Stay connected, so it can be tried again
+      console.error("Switching off failed:", error);
+      showToast({ message: m.device_switchOffFailed() });
+      return;
+    }
+    await disconnect();
+  };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger
@@ -70,16 +93,45 @@ const DisconnectButton = () => {
           <AlertDialogTitle>
             {m.connection_confirmDisconnect()}
           </AlertDialogTitle>
+          <Show when={props.device?.isRunning}>
+            <AlertDialogDescription>
+              {m.connection_stillRunning()}
+            </AlertDialogDescription>
+          </Show>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogClose variant="outline">
-            {m.common_cancel()}
-          </AlertDialogClose>
-          <AlertDialogClose variant="destructive" onClick={() => disconnect()}>
-            <Power />
-            {m.connection_disconnect()}
-          </AlertDialogClose>
-        </AlertDialogFooter>
+        <Show
+          when={props.device?.isRunning}
+          fallback={
+            <AlertDialogFooter>
+              <AlertDialogClose variant="outline">
+                {m.common_cancel()}
+              </AlertDialogClose>
+              <AlertDialogClose
+                variant="destructive"
+                onClick={() => disconnect()}
+              >
+                <Power />
+                {m.connection_disconnect()}
+              </AlertDialogClose>
+            </AlertDialogFooter>
+          }
+        >
+          <div class="flex flex-col gap-2">
+            <AlertDialogClose
+              variant="destructive"
+              onClick={switchOffAndDisconnect}
+            >
+              <Power />
+              {m.connection_switchOffAndDisconnect()}
+            </AlertDialogClose>
+            <AlertDialogClose variant="outline" onClick={() => disconnect()}>
+              {m.connection_onlyDisconnect()}
+            </AlertDialogClose>
+            <AlertDialogClose variant="ghost">
+              {m.common_cancel()}
+            </AlertDialogClose>
+          </div>
+        </Show>
       </AlertDialogContent>
     </AlertDialog>
   );
@@ -88,11 +140,13 @@ const DisconnectButton = () => {
 interface AppHeaderProps {
   /** Device specific status next to the buttons, e.g. the battery level */
   trailing?: JSX.Element;
+  /** Asked about before disconnecting */
+  device?: RunningDevice;
 }
 
 /** Device name, connection status, theme toggle and disconnect */
 export const AppHeader = (props: AppHeaderProps) => {
-  const { connectionState, deviceInfo } = useBluetooth();
+  const { connectionState, deviceInfo, isDemo } = useBluetooth();
 
   const isConnected = () => connectionState() === ConnectionState.CONNECTED;
   const isConnecting = () => connectionState() === ConnectionState.CONNECTING;
@@ -100,7 +154,7 @@ export const AppHeader = (props: AppHeaderProps) => {
 
   return (
     <header class="flex items-center gap-3 pt-[max(1.125rem,env(safe-area-inset-top))] pb-3">
-      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-text max-[359px]:hidden [&_svg]:size-5">
         <Switch fallback={<BluetoothOff class="text-muted-foreground" />}>
           <Match when={isConnecting()}>
             <LoaderCircle class="animate-spin" />
@@ -121,7 +175,9 @@ export const AppHeader = (props: AppHeaderProps) => {
             <Match when={isConnecting()}>{m.connection_connecting()}</Match>
             <Match when={isConnected()}>
               <span class="size-1.5 shrink-0 rounded-full bg-success" />
-              <span class="truncate">{m.connection_connected()}</span>
+              <span class="truncate">
+                {isDemo() ? m.connection_demo() : m.connection_connected()}
+              </span>
             </Match>
           </Switch>
         </div>
@@ -129,7 +185,7 @@ export const AppHeader = (props: AppHeaderProps) => {
       {props.trailing}
       <ThemeToggle />
       <Show when={isConnected()}>
-        <DisconnectButton />
+        <DisconnectButton device={props.device} />
       </Show>
     </header>
   );

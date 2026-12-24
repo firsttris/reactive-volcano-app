@@ -66,6 +66,10 @@ export const parseUint16 = (value: DataView) => {
 export const parseTemperature = (value: DataView) =>
   Math.round(parseUint16(value) / 10);
 
+/** Keeps the 0.1 °C, as a target set in °F is rarely a whole °C */
+export const parseTargetTemperature = (value: DataView) =>
+  parseUint16(value) / 10;
+
 /** Returns null for the invalid values the device sends while starting */
 export const parseCurrentTemperature = (value: DataView) => {
   const temperature = parseTemperature(value);

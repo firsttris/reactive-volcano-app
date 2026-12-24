@@ -18,23 +18,25 @@ interface TargetStepperProps {
 
 /** Card with the target temperature between hold-to-repeat −/+ buttons */
 export const TargetStepper = (props: TargetStepperProps) => (
-  <Card class="flex items-center gap-3 p-3.5">
+  <Card class="flex items-center gap-1 p-3.5 min-[360px]:gap-3">
     <RepeatButton
+      class="shrink-0"
       onStep={props.onDecrease}
       disabled={props.canDecrease === false}
       aria-label={m.temperature_decrease()}
     >
       <Minus />
     </RepeatButton>
-    <div class="flex flex-1 flex-col items-center gap-0.5">
+    <div class="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center">
       <span class="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
         {props.label}
       </span>
-      <span class="font-medium text-[40px] leading-tight tracking-[-0.03em]">
+      <span class="font-medium text-[40px] leading-tight tracking-[-0.03em] max-[359px]:text-[34px]">
         {props.children}
       </span>
     </div>
     <RepeatButton
+      class="shrink-0"
       variant="default"
       onStep={props.onIncrease}
       disabled={props.canIncrease === false}
@@ -58,22 +60,26 @@ interface OffsetStepperProps {
 export const OffsetStepper = (props: OffsetStepperProps) => (
   <Card
     class={cn(
-      "flex flex-col gap-2.5 p-3.5 transition-colors",
+      "flex min-w-0 flex-col justify-between gap-2.5 p-3 max-[359px]:p-2 transition-colors",
       props.active && "border-primary/50 bg-primary-soft"
     )}
   >
     <span class="text-muted-foreground text-xs">{props.label}</span>
-    <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center justify-between gap-1">
       <RepeatButton
         size="icon"
+        class="shrink-0 max-[359px]:size-8"
         onStep={props.onDecrease}
         aria-label={m.temperature_decreaseOffset({ name: props.label })}
       >
         <Minus />
       </RepeatButton>
-      <span class="font-semibold text-lg tabular-nums">{props.value}</span>
+      <span class="font-semibold text-lg tabular-nums max-[359px]:text-base">
+        {props.value}
+      </span>
       <RepeatButton
         size="icon"
+        class="shrink-0 max-[359px]:size-8"
         onStep={props.onIncrease}
         aria-label={m.temperature_increaseOffset({ name: props.label })}
       >
@@ -149,7 +155,7 @@ export const StatusNote = (props: {
     role="status"
     class="flex items-center gap-2.5 rounded-2xl border border-primary/40 border-dashed bg-primary-soft px-3.5 py-3 text-sm"
   >
-    <props.icon class="size-4 shrink-0 text-primary" />
+    <props.icon class="size-4 shrink-0 text-primary-text" />
     <span class="flex-1">{props.children}</span>
     <Show when={props.trailing}>
       {/* A ticking countdown; announcing every second would be noise */}

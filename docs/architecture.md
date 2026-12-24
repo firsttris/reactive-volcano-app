@@ -63,12 +63,14 @@ Shared building blocks live in `src/devices/shared/`:
 
 ## Connecting
 
-`BluetoothProvider` (`src/provider/BluetoothProvider.tsx`) owns the connection:
+`createBluetoothConnection` (`src/bluetooth/connection.ts`) owns the connection;
+`BluetoothProvider` only puts it into a context. The device chooser, opening the driver and the last used
+device are separate files next to it:
 
 ```mermaid
 sequenceDiagram
   actor User
-  participant App as BluetoothProvider
+  participant App as Bluetooth connection
   participant BT as navigator.bluetooth
   participant Dev as Device
 
@@ -82,7 +84,7 @@ sequenceDiagram
   App->>Dev: connect<Family>(server, queue): services, characteristics, device info
   App-->>App: set driver signal → DeviceRouter navigates
   Dev-->>App: gattserverdisconnected
-  App->>App: dispose drivers, state "lost", back to /connect
+  App->>App: dispose drivers, try to reconnect,<br/>otherwise state "lost", back to /connect
 ```
 
 - **Filters**: name prefixes `STORZ&BICKEL`, `Storz&Bickel`, `S&B`, plus the service UUIDs of each
@@ -90,9 +92,9 @@ sequenceDiagram
   there.
 - **Type detection** is by advertised name. The Venty / Veazy serial number is the second word of the
   name (`S&B VY123456`).
-- **One driver per family** is held in a signal (`volcanoDriver`, `ventyVeazyDriver`, `craftyDriver`).
-  Device providers subscribe to "their" signal; everything else only sees `deviceInfo` and
-  `connectionState`.
+- **The active driver** is held in one signal, tagged with its family. Device providers read "their"
+  driver from it (`volcanoDriver`, `ventyVeazyDriver`, `craftyDriver`); everything else only sees
+  `deviceInfo` and `connectionState`.
 - **Errors**: closing the chooser (`NotFoundError`) is not reported. Every other failure becomes a
   `ConnectionError` (`failed` with a message, or `lost`) that the connect screen shows.
 - **Cleanup**: on disconnect or failure, drivers are disposed (notifications stopped, listeners removed,
@@ -107,8 +109,12 @@ including `getPrimaryService`, `getCharacteristic`, `readValue`, `writeValue` an
 
 ```ts
 // src/utils/bluetoothQueue.ts
-export const bluetoothQueue = new PQueue({ concurrency: 1 });
+const queue = new PQueue({ concurrency: 1, timeout: timeoutMs });
 ```
+
+An operation that hangs would block everything behind it, including switching the heater off. It fails
+after 10 seconds; as the browser may still consider it in flight, the connection is dropped and set up
+again.
 
 The queue is passed into each `connect<Family>()` function and driver, which keeps drivers testable
 (tests pass their own queue and fake characteristics).
@@ -124,6 +130,9 @@ The queue is passed into each `connect<Family>()` function and driver, which kee
 | Variants | | old firmware (< 2.51) with fewer characteristics; Crafty+ (≥ 3.x) | Venty vs Veazy: some bits inverted or model-only |
 
 The byte-level details are documented in [Bluetooth protocol](protocol.md).
+
+**Demo.** `src/devices/demo` has a simulated driver per family with the same interface as the real one, so
+stores and views do not know the difference. It is loaded only when someone starts the demo.
 
 ## Writing values
 
@@ -156,7 +165,8 @@ sequenceDiagram
 ```
 
 Switches (heater, pump, options) are not debounced: the store updates optimistically and writes at
-once; the next notification or read-back confirms the value. Workflows use `applyTargetTemp`, which
+once; the next notification or read-back confirms the value. When a write fails, the user gets a
+message and the store reads the real state again. Workflows use `applyTargetTemp`, which
 writes immediately and awaits the write.
 
 ## Routing and providers
@@ -164,16 +174,18 @@ writes immediately and awaits the write.
 ```
 /                         DeviceRouter → redirects by connection state and device type
 /connect                  Connect
-/device/volcano           WorkflowWrapper: WorkflowProvider › VolcanoProvider › WorkflowRunnerProvider › DeviceShell
+/device/volcano           VolcanoProvider › WorkflowRunnerProvider › VolcanoWorkflowArea › DeviceShell
   /                       VolcanoView (control)
   /workflows              WorkFlowSection (list)
   /workflow/list/:id      WorkflowList (steps)
-  /workflow/form/:id/:sid WorkflowForm (edit a step)
+  /history                HistoryView
   /settings               VolcanoSettingsView
 /device/venty-veazy       VentyVeazyShell: VentyVeazyProvider › DeviceShell
-  /  ·  /settings
+  /  ·  /history  ·  /settings
 /device/crafty            CraftyShell: CraftyProvider › DeviceShell
-  /  ·  /settings
+  /  ·  /history  ·  /settings
+/offline                  OfflineShell, without a device
+  /workflows  ·  /workflows/:id  ·  /history  ·  /settings
 ```
 
 - Route constants and typed builders live in `src/routes.ts` (`ROUTES`, `buildRoute`); components never
@@ -184,7 +196,8 @@ writes immediately and awaits the write.
   with the base for links and `navigate()`.
 - Device shells redirect to `/` when the connection is gone, so a reload on a device URL ends on the
   connect screen.
-- App-wide providers in `src/index.tsx`: `DarkModeProvider › ToastProvider › BluetoothProvider`.
+- App-wide providers in `src/index.tsx`: `DarkModeProvider › EffectsProvider ›
+  ToastProvider › BluetoothProvider › HistoryProvider › WorkflowProvider`.
 - Device providers render their children only once a driver exists and create the store inside the
   provider's owner, so the store's `onCleanup` unsubscribes from the driver when the route unmounts.
 
@@ -192,10 +205,15 @@ writes immediately and awaits the write.
 
 - **Data**: `useWorkflow` (`src/hooks/volcano/useWorkflow.ts`) keeps the workflow list and the selected
   workflow in IndexedDB through `useIndexedDB` (one key-value store, `VolcanoWorkflowDB`). It also
-  implements JSON import and export.
+  implements JSON import and export. `WorkflowProvider` sits above the routes, so the list also works
+  without a device; `useWorkflowArea` tells the views whether they can start a workflow.
 - **Execution**: `useWorkflowScheduler` (`src/hooks/volcano/useWorkflowScheduler.ts`) runs the steps
   against the desktop store. Every run gets an id; pause and stop increment it and reject all pending
-  delays, so a cancelled run can never switch the heater or pump afterwards.
+  delays, so a cancelled run can never switch the heater or pump afterwards. Stopping sends both off
+  commands regardless of the state on screen. The delays run in a worker (`utils/backgroundTimer.ts`),
+  whose timers browsers throttle less in the background.
+- **Interruption**: when the runner is unmounted because the connection is gone, `WorkflowProvider` keeps
+  the workflow and its step for 15 minutes; the next runner starts paused there.
 - **Scope**: `WorkflowRunnerProvider` sits above all desktop routes, so a running workflow survives
   navigation between control, workflows and settings and its status bar stays visible. It also holds
   the screen wake lock while a workflow runs or the heater is on.
@@ -222,15 +240,16 @@ Behaviour and file format from a user's view: [Workflows](workflows.md).
 [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) compiles
 `messages/en.json` and `messages/de.json` into typed, tree-shakable functions in `src/paraglide`
 (generated, not committed). Components call `m.settings_title()`; a missing key is a type error.
-The locale comes from the browser's preferred languages with English as the fallback; there is no
-language switcher and no runtime loading. Self-diagnosis findings are message keys, so device modules
+The locale is the one chosen in the settings, otherwise the browser's preferred language, with English
+as the fallback. `src/utils/locale.ts` makes it a signal, so switching needs no reload. Self-diagnosis findings are message keys, so device modules
 stay free of UI text.
 
 ## PWA and offline
 
 `vite-plugin-pwa` generates the web app manifest and a Workbox service worker that precaches the
-build, except the legacy bundles and what only installing needs (screenshots, 512 px icons, Apple touch
-icon). `registerType: "autoUpdate"` activates a new version on the next start without a prompt. The
+build, except what only installing needs (screenshots, 512 px icons, Apple touch icon). With
+`registerType: "prompt"` a new version waits: `UpdatePrompt` activates it at once without a connected
+device and asks first with one, since reloading ends the connection. The
 nginx configuration serves hashed assets as immutable and `index.html` with `no-cache`, so updates are
 picked up promptly. The Docker build writes `.gz` copies of all text files
 ([`scripts/precompress.mjs`](https://github.com/firsttris/reactive-volcano-app/blob/main/scripts/precompress.mjs)), which nginx serves with `gzip_static`.
@@ -240,7 +259,7 @@ picked up promptly. The Docker build writes `.gz` copies of all text files
 | | |
 |---|---|
 | Bundler | Vite 8 with `@solidjs/vite-plugin`, `@tailwindcss/vite`, Paraglide plugin, PWA plugin |
-| Legacy | `@vitejs/plugin-legacy` adds a fallback bundle for iOS ≥ 10 / Safari ≥ 10 (for Web Bluetooth browsers built on old WebKit) |
+| Browsers | Chrome / Edge 99, Firefox 97, Safari 15.4: the first with CSS cascade layers, which Tailwind 4 puts every style into. There is no legacy bundle, older browsers would show the app without styling |
 | TypeScript | strict, checked with `tsc` before every build |
 | Builds | `bun run build` (base `/reactive-volcano-app/`, GitHub Pages), `bun run build:root` (base `/`, Docker) |
 | Container | multi-stage `Dockerfile`: `oven/bun:1.5.0-slim` build, `nginxinc/nginx-unprivileged:1.30.6-alpine` runtime |

@@ -85,13 +85,16 @@ src/
     ui/                     solid-ui primitives (button, card, switch, slider …)
     volcano/ crafty/ veazy-venty/
     TemperatureGauge.tsx …  shared device widgets
-  provider/                 context providers: Bluetooth, per device, workflows, theme, toasts
+  bluetooth/                connection, device chooser, last used device
+  provider/                 context providers: Bluetooth, per device, workflows, history, theme, toasts
   devices/
     shared/                 characteristic device core, debounced writer, analysis types
     volcano/ crafty/ ventyVeazy/
       protocol.ts           pure parse / encode / analysis   (+ protocol.test.ts)
       driver.ts             GATT access                      (+ driver.test.ts)
       store.ts              reactive state and actions
+    demo/                   simulated drivers for the demo
+    pages/                  the pages of each family, loaded on demand
   hooks/                    workflows, IndexedDB, wake lock
   utils/                    UUIDs, Bluetooth queue, heat progress, workflow data
   css/main.css              Tailwind entry and design tokens (light / dark)

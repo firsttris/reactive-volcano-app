@@ -3,12 +3,11 @@ import { type Component, createSignal, For, Show } from "solid-js";
 import { cn } from "../../../lib/utils";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
-import { useVolcano } from "../../../provider/VolcanoProvider";
+import { useWorkflowArea } from "../../../provider/WorkflowAreaProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
-import { useWorkflowRunner } from "../../../provider/WorkflowRunnerProvider";
-import { buildRoute } from "../../../routes";
 import { toDisplayTemperature } from "../../../utils/bluetoothUtils";
-import type { Workflow } from "../../../utils/workflowData";
+import { formatDuration } from "../../../utils/heatProgress";
+import { stepSeconds, type Workflow } from "../../../utils/workflowData";
 import { buildShareUrl } from "../../../utils/workflowShare";
 import {
   Check,
@@ -51,28 +50,27 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
   const navigate = useNavigate();
   const [isEditingName, setIsEditingName] = createSignal(false);
   const [editedName, setEditedName] = createSignal(props.workflow.name);
-  const runner = useWorkflowRunner();
-  const { derived } = useVolcano();
+  const { isCelsius, runner, stepsRoute } = useWorkflowArea();
   const showToast = useToast();
 
   const workflowSteps = () => props.workflow.workflowSteps;
-  const schedulerIsRunning = () => runner.isRunningWorkflow(props.workflow.id);
-  const currentStep = runner.currentStep;
+  const isActive = () => runner?.isActiveWorkflow(props.workflow.id) ?? false;
+  const currentStep = () => runner?.currentStep() ?? 0;
   const hiddenSteps = () => workflowSteps().length - VISIBLE_STEPS;
 
   const handlePlay = async () => {
     setSelectedWorkflowId(props.workflow.id);
-    await runner.start(props.workflow.id);
+    await runner?.start(props.workflow.id);
   };
 
   const handleEdit = () => {
     setSelectedWorkflowId(props.workflow.id);
-    navigate(buildRoute.workflowList(props.workflow.id));
+    navigate(stepsRoute(props.workflow.id));
   };
 
   const handleDelete = async () => {
     const name = props.workflow.name;
-    if (schedulerIsRunning()) await runner.stop();
+    if (isActive()) await runner?.stop();
     const undo = deleteWorkflowFromList(props.workflow.id);
     if (!undo) return;
     showToast({
@@ -124,22 +122,33 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
     <Card
       class={cn(
         "flex flex-col gap-3 p-4 transition-colors",
-        schedulerIsRunning() && "border-primary/50 bg-primary-soft"
+        isActive() && "border-primary/50 bg-primary-soft"
       )}
     >
       <div class="flex items-center gap-2">
         <Show
           when={isEditingName()}
           fallback={
-            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <div class="truncate font-semibold text-[15px]">
+            <button
+              type="button"
+              title={m.workflow_editSteps()}
+              class="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+              onClick={handleEdit}
+            >
+              <div class="w-full truncate font-semibold text-[15px]">
                 {props.workflow.name}
               </div>
               <div class="text-muted-foreground text-xs">
                 {m.workflow_stepCount({ count: workflowSteps().length })}
-                <Show when={schedulerIsRunning()}>
+                <Show when={!isActive() && workflowSteps().length > 0}>
                   {" · "}
-                  <span class="font-medium text-primary">
+                  {m.workflow_duration({
+                    duration: formatDuration(stepSeconds(workflowSteps())),
+                  })}
+                </Show>
+                <Show when={isActive()}>
+                  {" · "}
+                  <span class="font-medium text-primary-text">
                     {m.workflow_stepOf({
                       current: currentStep() + 1,
                       total: workflowSteps().length,
@@ -147,7 +156,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
                   </span>
                 </Show>
               </div>
-            </div>
+            </button>
           }
         >
           <TextField
@@ -222,40 +231,42 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Show
-            when={!schedulerIsRunning()}
-            fallback={
-              <Button
-                variant="destructive"
-                size="icon"
-                class="rounded-full"
-                aria-label={m.common_stop()}
-                onClick={() => runner.stop()}
-              >
-                <Square class="fill-current" />
-              </Button>
-            }
-          >
-            <Button
-              size="icon"
-              class="rounded-full bg-foreground text-background shadow-none hover:bg-foreground/85"
-              aria-label={m.common_start()}
-              onClick={handlePlay}
+          <Show when={runner && workflowSteps().length > 0}>
+            <Show
+              when={!isActive()}
+              fallback={
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  class="rounded-full"
+                  aria-label={m.common_stop()}
+                  onClick={() => runner?.stop()}
+                >
+                  <Square class="fill-current" />
+                </Button>
+              }
             >
-              <Play class="translate-x-px fill-current" />
-            </Button>
+              <Button
+                size="icon"
+                class="rounded-full bg-foreground text-background shadow-none hover:bg-foreground/85"
+                aria-label={m.common_start()}
+                onClick={handlePlay}
+              >
+                <Play class="translate-x-px fill-current" />
+              </Button>
+            </Show>
           </Show>
         </Show>
       </div>
 
       <Show
-        when={schedulerIsRunning()}
+        when={isActive()}
         fallback={
           <div class="flex flex-wrap gap-1.5">
             <For each={workflowSteps().slice(0, VISIBLE_STEPS)}>
               {(step) => (
                 <span class="inline-flex h-6 items-center rounded-full border bg-muted px-2 font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {toDisplayTemperature(step.temperature, derived.isCelsius())}°
+                  {toDisplayTemperature(step.temperature, isCelsius())}°
                 </span>
               )}
             </For>

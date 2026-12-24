@@ -1,6 +1,7 @@
 import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
+import type { StoreCallbacks } from "../shared/storeCallbacks";
 import type { VolcanoDriver, VolcanoValues } from "./driver";
 import {
   analyzeVolcano,
@@ -29,8 +30,7 @@ export interface VolcanoState extends VolcanoValues {
  */
 export const createVolcanoStore = (
   driver: VolcanoDriver,
-  /** Told when the first reads fail, so the app can report it */
-  onStartFailed?: (error: unknown) => void
+  { onStartFailed, onCommandFailed }: StoreCallbacks = {}
 ) => {
   const [state, setState] = createStore<VolcanoState>({
     loaded: false,
@@ -46,9 +46,16 @@ export const createVolcanoStore = (
     heatingMinutes: 0,
   });
 
+  /** Reports a change the device did not take over and shows its real state */
+  const handleFailure = (error: unknown) => {
+    onCommandFailed?.(error);
+    driver.refresh().catch(() => {});
+  };
+
   const writer = createDebouncedWriter<DebouncedField>({
     debounceMs: WRITE_DEBOUNCE_MS,
     holdAfterWriteMs: IGNORE_UPDATES_AFTER_WRITE_MS,
+    onError: handleFailure,
   });
 
   const handleUpdate = (update: Partial<VolcanoValues>) => {
@@ -86,6 +93,11 @@ export const createVolcanoStore = (
       draft.register1 = set ? draft.register1 | bit : draft.register1 & ~bit;
     });
 
+  const logFailure = (action: string) => (error: unknown) => {
+    console.error(`Volcano ${action} failed:`, error);
+    handleFailure(error);
+  };
+
   const actions = {
     /** Target temperature in °C, written after the user stops clicking */
     setTargetTemp(celsius: number) {
@@ -98,30 +110,53 @@ export const createVolcanoStore = (
     /** Target temperature in °C, written immediately (for workflows) */
     async applyTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
-      // Workflow steps can hold 0.1 °C; the device reports whole degrees
       setState((draft) => {
-        draft.targetTemp = Math.round(value);
+        draft.targetTemp = value;
       });
       await driver.setTargetTemperature(value);
     },
     async setHeater(on: boolean) {
+      const before = hasBit(state.register1, Register1Bit.HEATER);
       setRegister1Bit(Register1Bit.HEATER, on);
       try {
         await (on ? driver.heaterOn() : driver.heaterOff());
       } catch (error) {
         // Show the state the device still has
-        setRegister1Bit(Register1Bit.HEATER, !on);
+        setRegister1Bit(Register1Bit.HEATER, before);
         throw error;
       }
     },
     async setPump(on: boolean) {
+      const before = hasBit(state.register1, Register1Bit.PUMP);
       setRegister1Bit(Register1Bit.PUMP, on);
       try {
         await (on ? driver.pumpOn() : driver.pumpOff());
       } catch (error) {
-        setRegister1Bit(Register1Bit.PUMP, !on);
+        setRegister1Bit(Register1Bit.PUMP, before);
         throw error;
       }
+    },
+    /** Switches heater and pump on or off by hand and reports a failure */
+    toggleHeater: () =>
+      actions
+        .setHeater(!hasBit(state.register1, Register1Bit.HEATER))
+        .catch(logFailure("heater")),
+    togglePump: () =>
+      actions
+        .setPump(!hasBit(state.register1, Register1Bit.PUMP))
+        .catch(logFailure("pump")),
+    /**
+     * Switches heater and pump off, even if they seem to be off: the shown
+     * state may be wrong after a failed write. One failing does not keep the
+     * other from being switched off; rejects if one may still be running.
+     */
+    async switchOff() {
+      const results = await Promise.allSettled([
+        actions.setPump(false),
+        actions.setHeater(false),
+      ]);
+      const failed = results.find((result) => result.status === "rejected");
+      if (failed) throw failed.reason;
     },
     setShutoffTime(seconds: number) {
       setState((draft) => {
@@ -146,9 +181,7 @@ export const createVolcanoStore = (
           ? draft.register3 & ~Register3Bit.VIBRATION_DISABLED
           : draft.register3 | Register3Bit.VIBRATION_DISABLED;
       });
-      return driver
-        .setVibration(enabled)
-        .catch((error) => console.error("Volcano vibration failed:", error));
+      return driver.setVibration(enabled).catch(logFailure("vibration"));
     },
     setDisplayOnCooling(enabled: boolean) {
       setState((draft) => {
@@ -156,9 +189,7 @@ export const createVolcanoStore = (
           ? draft.register2 & ~Register2Bit.DISPLAY_ON_COOLING_DISABLED
           : draft.register2 | Register2Bit.DISPLAY_ON_COOLING_DISABLED;
       });
-      return driver
-        .setDisplayOnCooling(enabled)
-        .catch((error) => console.error("Volcano display failed:", error));
+      return driver.setDisplayOnCooling(enabled).catch(logFailure("display"));
     },
     /** Reads the registers and runs the self-check */
     async runAnalysis(): Promise<AnalysisResult> {
@@ -179,9 +210,7 @@ export const createVolcanoStore = (
           ? draft.register2 & ~Register2Bit.FAHRENHEIT
           : draft.register2 | Register2Bit.FAHRENHEIT;
       });
-      return driver
-        .setFahrenheit(!isCelsius)
-        .catch((error) => console.error("Volcano unit failed:", error));
+      return driver.setFahrenheit(!isCelsius).catch(logFailure("unit"));
     },
   };
 

@@ -18,6 +18,8 @@ Die Tests verwenden einen **Bluetooth-Mock**, da echte Bluetooth-Geräte in CI-U
 - **volcano.spec.ts** - Volcano-spezifische Tests (Verbindung, Temperatur, Heizung)
 - **crafty.spec.ts** - Crafty-spezifische Tests
 - **venty-veazy.spec.ts** - Venty/Veazy-spezifische Tests
+- **workflow.spec.ts** - Workflows ausführen, pausieren, unterbrechen; Verlauf
+- **offline.spec.ts** - Demo, Seiten ohne Gerät, Sicherung, Sprache
 
 ### 3. Test-Helper
 - Custom Fixtures für einfache Bluetooth-Mock-Integration
@@ -33,7 +35,9 @@ e2e/
 ├── app.spec.ts              # Allgemeine App-Tests
 ├── volcano.spec.ts          # Volcano-Geräte-Tests
 ├── crafty.spec.ts           # Crafty-Geräte-Tests
-└── venty-veazy.spec.ts      # Venty/Veazy-Geräte-Tests
+├── venty-veazy.spec.ts      # Venty/Veazy-Geräte-Tests
+├── workflow.spec.ts         # Workflows und Verlauf
+└── offline.spec.ts          # Demo und Seiten ohne Gerät
 ```
 
 ## 🔧 Bluetooth-Mock

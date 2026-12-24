@@ -139,6 +139,8 @@ export interface CraftyDriver {
   subscribe(listener: CraftyUpdateListener): () => void;
   /** Reads all values and enables notifications */
   start(): Promise<void>;
+  /** Reads all values again, e.g. after a failed write */
+  refresh(): Promise<void>;
   setTargetTemperature(celsius: number): Promise<void>;
   setBoostTemperature(celsius: number): Promise<void>;
   setLedBrightness(value: number): Promise<void>;
@@ -183,6 +185,7 @@ export const createCraftyDriver = (
     isCraftyPlus: isCraftyPlus(firmwareVersion),
     subscribe: device.subscribe,
     start: device.start,
+    refresh: device.refresh,
     setTargetTemperature: (celsius) =>
       device.write("targetTemp", encodeTargetTemperature(celsius)),
     setBoostTemperature: (celsius) =>

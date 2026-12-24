@@ -22,6 +22,7 @@ import {
   MapPin as MapPinNode,
   Minus as MinusNode,
   Moon as MoonNode,
+  Pause as PauseNode,
   Pencil as PencilNode,
   Play as PlayNode,
   Plus as PlusNode,
@@ -123,6 +124,7 @@ export const LoaderCircle = icon(LoaderCircleNode, "loader-circle");
 export const MapPin = icon(MapPinNode, "map-pin");
 export const Minus = icon(MinusNode, "minus");
 export const Moon = icon(MoonNode, "moon");
+export const Pause = icon(PauseNode, "pause");
 export const Pencil = icon(PencilNode, "pencil");
 export const Play = icon(PlayNode, "play");
 export const Plus = icon(PlusNode, "plus");

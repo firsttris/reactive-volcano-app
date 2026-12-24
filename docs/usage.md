@@ -6,6 +6,8 @@ is an unofficial app, see the [legal notice](legal.md).
 ## Contents
 
 - [Common to all devices](#common-to-all-devices)
+- [Without a device](#without-a-device)
+- [App settings and backup](#app-settings-and-backup)
 - [Desktop: Volcano Hybrid](#desktop-volcano-hybrid)
 - [Portable: Venty and Veazy](#portable-venty-and-veazy)
 - [Portable: Crafty and Crafty+](#portable-crafty-and-crafty)
@@ -15,7 +17,9 @@ is an unofficial app, see the [legal notice](legal.md).
 ## Common to all devices
 
 **Header.** Device name and connection state on the left. On the right: the battery level (portables),
-the light / dark switch and the disconnect button, which asks before it disconnects.
+the light / dark switch and the disconnect button, which asks before it disconnects. While the heater,
+the pump or a workflow is running it offers *Switch off and disconnect*, because a device that is only
+disconnected keeps running until it switches itself off.
 
 **Temperature gauge.** The large number is the *current* temperature reported by the device. The arc
 fills from 40 °C to the device's maximum, the white marker sits at the target. Below it a status chip
@@ -38,9 +42,43 @@ temperature curve is only shown for the Volcano and the Crafty.
 not lock in the middle of a session. It is released as soon as the heater is off.
 
 **Units.** Temperatures are shown in the unit the device is set to (°C or °F). Change it under
-*Settings → Temperature unit*; the device itself switches too.
+*Settings → Temperature unit*; the device itself switches too. − / + change the target by one degree of
+that unit. Boost offsets are stored by the devices in whole °C, so in °F they may move by 1° or 2°.
 
-**Bottom navigation.** *Control* and *Settings* on every device, plus *Workflows* on the desktop.
+**Presets.** Four temperatures below the target, 170°, 185°, 195° and 210° at first. Set the target,
+tap the pencil (*Change presets*) and then the preset that should take that temperature. Each device
+family has its own presets; they are stored in this browser.
+
+**When a command fails.** If the device does not take a change, the app says so and reads the real state
+back, so the screen does not show something that did not happen.
+
+**Bottom navigation.** *Control*, *History* and *Settings* on every device, plus *Workflows* on the
+desktop.
+
+## Without a device
+
+The connect screen offers three things that need no Bluetooth, in any browser:
+
+- **Demo**: a simulated Volcano, Venty or Crafty to look around. It heats up faster than a real device,
+  the header says *Demo, no real device*, and its sessions are not added to the history. Workflows and
+  presets you change there are your real ones.
+- **Workflows** and **History**: look at them and edit them. Starting a workflow needs a device.
+- **Settings**: the app settings below.
+
+## App settings and backup
+
+At the end of *Settings* on every device, and under *Settings* on the connect screen:
+
+| Setting | What it does |
+|---|---|
+| Language | English or German; at first the browser's language |
+| Effects | glow and animations: off, subtle or strong |
+| Notify when ready | notification when the target is reached while the app is in the background |
+| Play sound | short chime when the target is reached |
+| Save a backup | workflows, history and presets in one JSON file |
+| Restore a backup | reads such a file, after a confirmation. Workflows and presets are **replaced**, sessions are added to the history |
+
+The backup is a file on your device; the app does not send it anywhere.
 
 ## Desktop: Volcano Hybrid
 
@@ -48,8 +86,8 @@ not lock in the middle of a session. It is released as soon as the heater is off
 
 ### Control
 
-- **Target temperature**: − / + in 1° steps, held down to repeat, or one of the presets 170°, 185°,
-  195° and 210°. Range 40–230 °C.
+- **Target temperature**: − / + in 1° steps, held down to repeat, or one of the presets. Range
+  40–230 °C.
 - **Heater**: switches heating on or off; the card shows the target while it is on.
 - **Pump**: switches the air pump on or off.
 
@@ -160,7 +198,8 @@ anywhere itself; pass it on yourself if you contact support. The analysis is an 
 - **Switches** (heater, pump, vibration …) are written immediately and confirmed by the device's next
   notification.
 - **All Bluetooth operations run one after another** through a single queue. Nothing is lost when you
-  tap quickly; it just runs in order.
+  tap quickly; it just runs in order. An operation that hangs is given up after 10 seconds, and the app
+  connects again.
 
 Details: [Architecture](architecture.md#writing-values).
 

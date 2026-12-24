@@ -1,15 +1,14 @@
-import { For } from "solid-js";
 import { Limits } from "../../devices/volcano/protocol";
-import { cn } from "../../lib/utils";
 import { m } from "../../paraglide/messages";
 import { useVolcano } from "../../provider/VolcanoProvider";
-import { convertCelsiusToFahrenheit } from "../../utils/bluetoothUtils";
+import {
+  stepTemperature,
+  toDisplayTemperature,
+} from "../../utils/bluetoothUtils";
 import { TargetStepper } from "../TemperatureControls";
 import { TemperatureDisplay } from "../TemperatureDisplay";
 import { TemperatureGauge } from "../TemperatureGauge";
-
-/** Common targets in °C, one tap away */
-const PRESETS = [170, 185, 195, 210];
+import { TemperaturePresets } from "../TemperaturePresets";
 
 export const Temperature = () => {
   const { state, actions, derived } = useVolcano();
@@ -18,7 +17,12 @@ export const Temperature = () => {
 
   // The Volcano always reports °C, so convert for display in Fahrenheit mode
   const toDisplayUnit = (celsius: number) =>
-    isCelsius() ? celsius : convertCelsiusToFahrenheit(celsius);
+    toDisplayTemperature(celsius, isCelsius());
+
+  const step = (change: number) =>
+    actions.setTargetTemp(
+      stepTemperature(state.targetTemp, change, isCelsius())
+    );
 
   return (
     <>
@@ -41,8 +45,8 @@ export const Temperature = () => {
 
       <TargetStepper
         label={m.temperature_target()}
-        onDecrease={() => actions.setTargetTemp(state.targetTemp - 1)}
-        onIncrease={() => actions.setTargetTemp(state.targetTemp + 1)}
+        onDecrease={() => step(-1)}
+        onIncrease={() => step(1)}
         canDecrease={state.targetTemp > Limits.MIN_TEMP}
         canIncrease={state.targetTemp < Limits.MAX_TEMP}
       >
@@ -52,25 +56,12 @@ export const Temperature = () => {
         />
       </TargetStepper>
 
-      <fieldset class="grid grid-cols-4 gap-2">
-        <legend class="sr-only">{m.temperature_presets()}</legend>
-        <For each={PRESETS}>
-          {(celsius) => (
-            <button
-              type="button"
-              aria-pressed={state.targetTemp === celsius ? "true" : "false"}
-              onClick={() => actions.setTargetTemp(celsius)}
-              class={cn(
-                "h-9 rounded-[10px] border font-medium text-[13px] text-muted-foreground tabular-nums transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-                state.targetTemp === celsius &&
-                  "border-primary/50 bg-primary-soft text-foreground"
-              )}
-            >
-              {toDisplayUnit(celsius)}°
-            </button>
-          )}
-        </For>
-      </fieldset>
+      <TemperaturePresets
+        family="volcano"
+        target={state.targetTemp}
+        isCelsius={isCelsius()}
+        onSelect={actions.setTargetTemp}
+      />
     </>
   );
 };

@@ -13,6 +13,8 @@ export const createDebouncedWriter = <K extends string>(options: {
   debounceMs: number;
   holdAfterWriteMs: number;
   now?: () => number;
+  /** The value was not written; it is no longer held by then */
+  onError?: (error: unknown) => void;
 }): DebouncedWriter<K> => {
   const now = options.now ?? Date.now;
   const timers = new Map<K, ReturnType<typeof setTimeout>>();
@@ -26,15 +28,17 @@ export const createDebouncedWriter = <K extends string>(options: {
         key,
         setTimeout(async () => {
           timers.delete(key);
+          // A newer value may be scheduled while this one is written
+          const hold = (ms: number) => {
+            if (!timers.has(key)) holdUntil.set(key, now() + ms);
+          };
           try {
             await write();
+            hold(options.holdAfterWriteMs);
           } catch (error) {
             console.error(`Failed to write ${key}:`, error);
-          } finally {
-            // A newer value may have been scheduled in the meantime
-            if (!timers.has(key)) {
-              holdUntil.set(key, now() + options.holdAfterWriteMs);
-            }
+            hold(0);
+            options.onError?.(error);
           }
         }, options.debounceMs)
       );

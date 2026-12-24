@@ -39,7 +39,7 @@ open the page, connect, done.</p>
 ## The temperature, live
 
 The current temperature as the device reports it, the target on the arc, heat-up progress with the
-remaining time. Target in 1° steps or one of the presets, heater and air pump with one tap. The
+remaining time. Target in 1° steps or one of your presets, heater and air pump with one tap. The
 screen stays on while heating, light or dark as your system is set.
 
 [Usage](usage.md#desktop-volcano-hybrid)
@@ -130,7 +130,8 @@ with an error report for support.
 <div markdown>
 **Nothing to install**
 
-A web page on Android, Windows, macOS, ChromeOS and Linux, and on iOS through Bluefy.
+A web page on Android, Windows, macOS, ChromeOS and Linux, and on iOS through Bluefy. No device yet? Try
+the [demo](usage.md#without-a-device).
 [Getting started](getting-started.md)
 </div>
 <div markdown>
@@ -154,7 +155,7 @@ One small nginx container for amd64 and arm64, or any static web server.
 <div markdown>
 **English and German**
 
-Follows the browser language; light and dark follow your system.
+Follows the browser language or your choice; light and dark follow your system.
 [Language and theme](getting-started.md#language-and-theme)
 </div>
 <div markdown>

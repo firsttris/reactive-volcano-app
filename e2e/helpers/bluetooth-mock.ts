@@ -55,6 +55,12 @@ export interface MockBluetooth {
   _failConnectTimes: number;
   /** Makes GATT connects take this long; gatt.disconnect() aborts them */
   _connectDelayMs: number;
+  /** Characteristics (by the start of their UUID) that refuse writes */
+  _failWrites: string[];
+  /** Leaves the current temperature where it is while heating */
+  _keepTemperature: boolean;
+  /** Start of the UUID of every written characteristic, in order */
+  _writes: string[];
   /** How often the device chooser was opened */
   _requestDeviceCalls: number;
   requestDevice: (options: unknown) => Promise<MockBluetoothDevice>;
@@ -563,6 +569,62 @@ export async function mockBluetooth(
 
       // Mock Bluetooth API
       let abortPendingConnect: (() => void) | undefined;
+      const notifiers = new Map<string, () => void>();
+
+      /** Heater, pump and registers of the Volcano; true if handled */
+      const simulateVolcano = (shortUuid: string, written: Uint8Array) => {
+        if (deviceType !== "VOLCANO") return false;
+        const base = "-5354-4f52-5a26-4249434b454c";
+        const state = config.services[`10100000${base}`].characteristics;
+        const control = config.services[`10110000${base}`].characteristics;
+        const register = (uuid: string, bit: number, set: boolean) => {
+          const old = state[uuid + base].value ?? new Uint8Array(2);
+          const value = old[0] | (old[1] << 8);
+          const next = set ? value | bit : value & ~bit;
+          state[uuid + base].value = new Uint8Array([next & 0xff, next >> 8]);
+          notifiers.get(uuid + base)?.();
+        };
+        // The device is at its target at once, so workflows are quick to test
+        const heat = () => {
+          if (bluetooth._keepTemperature) return;
+          const activity = state[`1010000c${base}`].value ?? [];
+          const target = control[`10110003${base}`].value;
+          if (!(activity[0] & 0x20) || !target) return;
+          control[`10110001${base}`].value = target.slice(0, 2);
+          notifiers.get(`10110001${base}`)?.();
+        };
+        switch (shortUuid) {
+          case "1011000f":
+            register("1010000c", 0x20, true);
+            heat();
+            return true;
+          case "10110010":
+            register("1010000c", 0x20, false);
+            return true;
+          case "10110013":
+            register("1010000c", 0x2000, true);
+            return true;
+          case "10110014":
+            register("1010000c", 0x2000, false);
+            return true;
+          case "1010000d":
+          case "1010000e":
+            // The lower half selects the bit, 0x10000 sets it
+            register(
+              shortUuid,
+              written[0] | (written[1] << 8),
+              written[2] === 1
+            );
+            return true;
+          case "10110003":
+            control[`10110003${base}`].value = written;
+            heat();
+            return true;
+          default:
+            return false;
+        }
+      };
+
       const createDevice = () => {
         const device: MockBluetoothDevice = {
           // Stable, like the id Chrome keeps for a permitted device
@@ -637,9 +699,11 @@ export async function mockBluetooth(
                     const characteristic: MockBluetoothRemoteGATTCharacteristic =
                       {
                         uuid: charUuid,
-                        value: charConfig.value
-                          ? new DataView(charConfig.value.buffer)
-                          : undefined,
+                        get value() {
+                          return charConfig.value
+                            ? new DataView(charConfig.value.buffer)
+                            : undefined;
+                        },
                         properties: charConfig.properties,
                         readValue: async () => {
                           console.log("[Bluetooth Mock] readValue:", charUuid);
@@ -668,6 +732,15 @@ export async function mockBluetooth(
                           const written = new Uint8Array(
                             value instanceof ArrayBuffer ? value : value.buffer
                           );
+                          const shortUuid = charUuid.split("-")[0];
+                          if (bluetooth._failWrites.includes(shortUuid)) {
+                            throw new DOMException(
+                              "GATT operation failed",
+                              "NetworkError"
+                            );
+                          }
+                          bluetooth._writes.push(shortUuid);
+                          if (simulateVolcano(shortUuid, written)) return;
                           // A status request: answer with the status frame
                           if (
                             charConfig.answersRequests &&
@@ -687,6 +760,8 @@ export async function mockBluetooth(
                             }, 20);
                             return;
                           }
+                          // Commands leave the status frame as it is
+                          if (charConfig.answersRequests) return;
                           // Update internal value
                           if (value instanceof ArrayBuffer) {
                             charConfig.value = new Uint8Array(value);
@@ -724,6 +799,18 @@ export async function mockBluetooth(
                             );
                           }
 
+                          notifiers.set(charUuid, () => {
+                            const event = new Event(
+                              "characteristicvaluechanged"
+                            );
+                            Object.defineProperty(event, "target", {
+                              value: characteristic,
+                            });
+                            for (const handler of charEventListeners.get(
+                              "characteristicvaluechanged"
+                            ) ?? [])
+                              handler(event);
+                          });
                           // WICHTIG: Nach startNotifications muss ein Event gefeuert werden!
                           // Simuliere, dass das Device den aktuellen Wert sendet
                           setTimeout(() => {
@@ -833,6 +920,9 @@ export async function mockBluetooth(
         _failConnectTimes: 0,
         _requestDeviceCalls: 0,
         _connectDelayMs: 0,
+        _failWrites: [],
+        _keepTemperature: false,
+        _writes: [],
         requestDevice: async (options: unknown) => {
           bluetooth._requestDeviceCalls++;
           console.log(

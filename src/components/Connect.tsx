@@ -24,6 +24,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "./ui/collapsible";
+import { WithoutDevice } from "./WithoutDevice";
 
 const TROUBLESHOOTING_URL =
   "https://github.com/firsttris/reactive-volcano-app/blob/main/docs/troubleshooting.md#my-device-does-not-show-up";
@@ -50,7 +51,7 @@ const TroubleshootingLink = () => (
     href={TROUBLESHOOTING_URL}
     target="_blank"
     rel="noopener"
-    class="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+    class="inline-flex items-center gap-1.5 font-medium text-primary-text underline-offset-4 hover:underline"
   >
     {m.connect_tips_more()}
     <ExternalLink class="size-3.5" />
@@ -326,6 +327,8 @@ export const Connect = () => {
               </Show>
             )}
           </Show>
+
+          <WithoutDevice />
 
           <Show when={isBluetoothSupported() && !connectionError()}>
             <Collapsible class="w-full rounded-2xl border bg-card">

@@ -210,9 +210,10 @@ test.describe("Volcano Gerät - Workflow-Schritte", () => {
     await expect(page.getByRole("listitem")).toHaveCount(4);
     await page.getByRole("button", { name: "Add step" }).click();
 
-    await expect(page).toHaveURL(/workflow\/form\//);
-    await expect(page.getByText("220 °C")).toBeVisible();
-    await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("listitem")).toHaveCount(5);
+    // The new step is open, with the values of the one before
+    const added = page.getByRole("listitem").last();
+    await expect(added.getByRole("slider").first()).toBeVisible();
+    await expect(added.getByText("220 °C").first()).toBeVisible();
   });
 });

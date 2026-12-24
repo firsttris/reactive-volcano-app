@@ -1,34 +1,39 @@
 import { useNavigate, useParams } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { cn } from "../../../lib/utils";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
-import { useVolcano } from "../../../provider/VolcanoProvider";
+import { useWorkflowArea } from "../../../provider/WorkflowAreaProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
-import { buildRoute } from "../../../routes";
 import { formatTemperature } from "../../../utils/bluetoothUtils";
-import { Check, Pencil, Plus, Trash as Trash2 } from "../../icons";
+import { formatDuration } from "../../../utils/heatProgress";
+import { stepSeconds } from "../../../utils/workflowData";
+import { Check, ChevronDown, Plus, Trash as Trash2 } from "../../icons";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { EditorHeader } from "./EditorHeader";
+import { StepEditor } from "./StepEditor";
 
 const StepValue = (props: { label: string; children: JSX.Element }) => (
-  <div class="flex min-w-0 flex-col gap-0.5">
+  <span class="flex min-w-0 flex-col gap-0.5">
     <span class="truncate text-[11px] text-muted-foreground">
       {props.label}
     </span>
     <span class="font-semibold text-sm tabular-nums">{props.children}</span>
-  </div>
+  </span>
 );
 
 export const WorkflowList = () => {
   const {
     stepsOf,
     workflowList,
-    updateWorkflowStepsInList,
+    deleteWorkflowStep,
     addNewWorkflowStep,
+    editWorkflowStepInList,
   } = useWorkflowContext();
-  const { derived } = useVolcano();
+  const { isCelsius, overviewRoute } = useWorkflowArea();
+  const [openStepId, setOpenStepId] = createSignal<string>();
   // Not destructured, so the page follows a change of the route
   const params = useParams();
   const workflowId = () => params.workflowListId ?? "";
@@ -39,28 +44,28 @@ export const WorkflowList = () => {
   const workflowSteps = () => stepsOf(workflowId());
   const workflowName = () =>
     workflowList().find((item) => item.id === workflowId())?.name;
-  const backToWorkflows = () => navigate(buildRoute.volcanoWorkflows());
+  const backToWorkflows = () => navigate(overviewRoute);
 
-  const editStep = (stepId: string) =>
-    navigate(buildRoute.workflowForm(workflowId(), stepId));
-
-  const addStep = () => {
-    const stepId = addNewWorkflowStep(workflowId());
-    if (stepId) editStep(stepId);
+  const subtitle = () => {
+    const name = workflowName();
+    if (!name || workflowSteps().length === 0) return name;
+    const duration = formatDuration(stepSeconds(workflowSteps()));
+    return `${name} · ${m.workflow_duration({ duration })}`;
   };
+
+  const toggleStep = (stepId: string) =>
+    setOpenStepId((open) => (open === stepId ? undefined : stepId));
+
+  const addStep = () => setOpenStepId(addNewWorkflowStep(workflowId()));
 
   // Changes are saved right away; a deleted step can be put back
   const deleteStep = (stepId: string, number: number) => {
-    const id = workflowId();
-    const before = workflowSteps();
-    updateWorkflowStepsInList(
-      id,
-      before.filter((step) => step.id !== stepId)
-    );
+    const undo = deleteWorkflowStep(workflowId(), stepId);
+    if (!undo) return;
     showToast({
       message: m.workflow_stepDeleted({ number }),
       actionLabel: m.common_undo(),
-      onAction: () => updateWorkflowStepsInList(id, before),
+      onAction: undo,
     });
   };
 
@@ -68,7 +73,7 @@ export const WorkflowList = () => {
     <>
       <EditorHeader
         title={m.workflow_editSteps()}
-        subtitle={workflowName()}
+        subtitle={subtitle()}
         onBack={backToWorkflows}
       />
 
@@ -81,49 +86,66 @@ export const WorkflowList = () => {
         }
       >
         <ol class="grid gap-2.5">
-          <For each={workflowSteps()}>
-            {(workflowItem, index) => (
-              <li>
-                <Card class="flex items-center gap-3 p-3.5">
-                  <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary text-sm tabular-nums">
-                    {index() + 1}
-                  </span>
-                  <div class="grid flex-1 grid-cols-3 gap-2">
-                    <StepValue label={m.workflow_temperature()}>
-                      {formatTemperature(
-                        workflowItem.temperature,
-                        derived.isCelsius()
-                      )}
-                    </StepValue>
-                    <StepValue label={m.workflow_holdTime()}>
-                      {workflowItem.holdTimeInSeconds} s
-                    </StepValue>
-                    <StepValue label={m.workflow_pumpTime()}>
-                      {workflowItem.pumpTimeInSeconds} s
-                    </StepValue>
-                  </div>
-                  <div class="flex gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={m.workflow_editStep()}
-                      onClick={() => editStep(workflowItem.id)}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      class="hover:text-destructive"
-                      aria-label={m.workflow_deleteStep()}
-                      onClick={() => deleteStep(workflowItem.id, index() + 1)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
-                </Card>
-              </li>
-            )}
+          {/* By id: an edited step is a new object, its sliders stay */}
+          <For each={workflowSteps()} keyed={(step) => step.id}>
+            {(step, index) => {
+              const isOpen = () => openStepId() === step().id;
+              return (
+                <li>
+                  <Card class="overflow-hidden">
+                    <div class="flex items-center gap-1 p-2">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen() ? "true" : "false"}
+                        class="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                        onClick={() => toggleStep(step().id)}
+                      >
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text text-sm tabular-nums">
+                          <span aria-hidden="true">{index() + 1}</span>
+                          <span class="sr-only">
+                            {m.workflow_editStepNumber({ number: index() + 1 })}
+                          </span>
+                        </span>
+                        <span class="grid min-w-0 flex-1 grid-cols-[1.35fr_1fr_1fr] gap-1.5">
+                          <StepValue label={m.workflow_temperature()}>
+                            {formatTemperature(step().temperature, isCelsius())}
+                          </StepValue>
+                          <StepValue label={m.workflow_holdTime()}>
+                            {step().holdTimeInSeconds} s
+                          </StepValue>
+                          <StepValue label={m.workflow_pumpTime()}>
+                            {step().pumpTimeInSeconds} s
+                          </StepValue>
+                        </span>
+                        <ChevronDown
+                          class={cn(
+                            "size-4 shrink-0 text-muted-foreground transition-transform",
+                            isOpen() && "rotate-180"
+                          )}
+                        />
+                      </button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        class="hover:text-destructive"
+                        aria-label={m.workflow_deleteStep()}
+                        onClick={() => deleteStep(step().id, index() + 1)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                    <Show when={isOpen()}>
+                      <StepEditor
+                        step={step()}
+                        onChange={(changed) =>
+                          editWorkflowStepInList(workflowId(), changed)
+                        }
+                      />
+                    </Show>
+                  </Card>
+                </li>
+              );
+            }}
           </For>
         </ol>
       </Show>

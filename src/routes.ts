@@ -26,6 +26,15 @@ export const ROUTES = {
   ROOT: "/",
   CONNECT: "/connect",
 
+  // Pages that work without a device
+  OFFLINE: {
+    BASE: "/offline",
+    WORKFLOWS: "/workflows",
+    WORKFLOW: "/workflows/:workflowListId",
+    HISTORY: "/history",
+    SETTINGS: "/settings",
+  },
+
   // Device routes (for Router definitions - relative paths)
   DEVICE: {
     BASE: "/device",
@@ -38,7 +47,6 @@ export const ROUTES = {
       WORKFLOW: {
         BASE: "/workflow",
         LIST: "/list/:workflowListId",
-        FORM: "/form/:workflowListId/:workflowStepId",
       },
     },
     VENTY_VEAZY: {
@@ -91,14 +99,13 @@ export const buildRoute = {
     withBase(`/device/volcano/workflow/list/${workflowListId}`),
 
   /**
-   * Build a route to edit a specific workflow step
-   * @param workflowListId - The ID of the workflow list
-   * @param workflowStepId - The ID of the workflow step to edit
+   * Build a route to a page that works without a device
    */
-  workflowForm: (workflowListId: string, workflowStepId: string) =>
-    withBase(
-      `/device/volcano/workflow/form/${workflowListId}/${workflowStepId}`
-    ),
+  offlineWorkflows: () => withBase("/offline/workflows"),
+  offlineWorkflow: (workflowListId: string) =>
+    withBase(`/offline/workflows/${workflowListId}`),
+  offlineHistory: () => withBase("/offline/history"),
+  offlineSettings: () => withBase("/offline/settings"),
 
   /**
    * Build a route to the Venty/Veazy device view
