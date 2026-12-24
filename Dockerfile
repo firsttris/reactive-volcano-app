@@ -1,6 +1,6 @@
 # The Bun of packageManager in package.json (Renovate's "Bun" group moves both).
 # Debian, not Alpine: the Solid compiler ships native binaries for glibc only.
-FROM oven/bun:1.4.5-slim AS build
+FROM oven/bun:1.5.0-slim AS build
 
 WORKDIR /app
 
