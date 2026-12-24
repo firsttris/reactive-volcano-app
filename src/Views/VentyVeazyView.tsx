@@ -48,9 +48,12 @@ const FindMyDeviceBanner: Component = () => {
 export const VentyVeazyView: Component = () => {
   const { state } = useVentyVeazy();
   return (
-    <Show when={!state.findMyDeviceActive} fallback={<FindMyDeviceBanner />}>
-      <Temperature />
-    </Show>
+    <>
+      <h1 class="sr-only">{m.nav_control()}</h1>
+      <Show when={!state.findMyDeviceActive} fallback={<FindMyDeviceBanner />}>
+        <Temperature />
+      </Show>
+    </>
   );
 };
 

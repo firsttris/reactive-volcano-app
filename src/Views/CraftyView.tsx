@@ -24,6 +24,7 @@ export const CraftyView: Component = () => {
 
   return (
     <>
+      <h1 class="sr-only">{m.nav_control()}</h1>
       <ShutdownTime />
       <Temperature />
       {/* Find My Device - only Crafty+ */}
