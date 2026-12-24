@@ -140,3 +140,21 @@ test.describe("Ohne Verbindung", () => {
     ).toBeVisible();
   });
 });
+
+test("Meldungen - sollte eine einfache Meldung wieder ausblenden", async ({
+  page,
+}) => {
+  await page.goto("/offline/settings");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Restore", exact: true }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
+  const message = page.getByText("not a valid backup");
+  await expect(message).toBeVisible();
+  await expect(message).toBeHidden({ timeout: 7_000 });
+});
