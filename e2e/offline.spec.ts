@@ -158,3 +158,24 @@ test("Meldungen - sollte eine einfache Meldung wieder ausblenden", async ({
   await expect(message).toBeVisible();
   await expect(message).toBeHidden({ timeout: 7_000 });
 });
+
+test("Workflow - sollte beim Zurückholen eines Schritts andere Änderungen behalten", async ({
+  page,
+}) => {
+  await page.goto("/offline/workflows");
+  await page.getByText("With pauses", { exact: true }).click();
+  const steps = page.getByRole("listitem");
+  await expect(steps).toHaveCount(4);
+  await steps.first().getByRole("button", { name: "Delete step" }).click();
+  await expect(steps).toHaveCount(3);
+  await steps.first().getByRole("button", { name: /192/ }).click();
+  await steps
+    .first()
+    .getByRole("button", { name: "Increase temperature" })
+    .click();
+  await expect(steps.first().getByText("193 °C").first()).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(steps).toHaveCount(4);
+  await expect(steps.nth(0).getByText("182 °C").first()).toBeVisible();
+  await expect(steps.nth(1).getByText("193 °C").first()).toBeVisible();
+});
