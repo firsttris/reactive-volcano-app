@@ -230,3 +230,38 @@ test("Meldungen - sollte stehen lassen, dass sich die Heizung nicht ausschalten 
   await page.waitForTimeout(6_000);
   await expect(message).toBeVisible();
 });
+
+test("Workflow - sollte einen gelöschten Workflow nach dem Verbinden nicht mehr anbieten", async ({
+  page,
+  bluetoothDevice,
+}) => {
+  await bluetoothDevice("VOLCANO");
+  await connect(page);
+  await openWorkflows(page);
+  await page.getByRole("button", { name: "Start", exact: true }).nth(1).click();
+  await expect(page.getByText(/^Holding/).last()).toBeVisible();
+  // The device does not come back, so the app gives up
+  await page.evaluate(() => {
+    const { bluetooth } = window.navigator as unknown as WithMock;
+    bluetooth._failConnect = true;
+    bluetooth._currentDevice?.gatt?.disconnect();
+  });
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  await page.getByRole("link", { name: "Workflows" }).click();
+  await page.getByRole("button", { name: "More actions" }).nth(1).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(page.getByText("With pauses", { exact: true })).toHaveCount(0);
+  await page.evaluate(() => {
+    (window.navigator as unknown as WithMock).bluetooth._failConnect = false;
+  });
+  // Without a reload, which would forget the run anyway
+  await page.getByRole("link", { name: "Connect" }).click();
+  await page
+    .getByRole("button", { name: /Connect/ })
+    .first()
+    .click();
+  await expect(page.getByRole("button", { name: /^Heater/ })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  await expect(page.getByText(/connection was lost/)).toHaveCount(0);
+});
