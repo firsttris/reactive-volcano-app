@@ -68,17 +68,19 @@ Kurz je Bereich; die Details stehen auf der verlinkten Seite der [Dokumentation]
 
 | Bereich | Was die App kann |
 |---|---|
-| 🌡️ [Steuerung](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#common-to-all-devices) | Aktuelle und Zieltemperatur live, Aufheizfortschritt mit Restzeit, Heizung an/aus, Luftpumpe am Volcano, Temperaturkurve live |
+| 🌡️ [Steuerung](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#common-to-all-devices) | Aktuelle und Zieltemperatur live, Aufheizfortschritt mit Restzeit, Heizung an/aus, Luftpumpe am Volcano, eigene Voreinstellungen, Temperaturkurve live |
 | 🚀 [Boost](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#portable-venty-and-veazy) | Heizmodi mit Boost- und Superboost-Offset an Venty und Veazy, Boost am Crafty |
-| 🔁 [Workflows](https://firsttris.github.io/reactive-volcano-app/docs/workflows.html) | Mehrstufig Heizen, Halten und Pumpen am Volcano; starten, bearbeiten, als JSON importieren und exportieren |
+| 🔁 [Workflows](https://firsttris.github.io/reactive-volcano-app/docs/workflows.html) | Mehrstufig Heizen, Halten und Pumpen am Volcano; starten, pausieren, fortsetzen, bearbeiten, als Link oder JSON teilen |
 | 📈 Verlauf | Sessions werden aufgezeichnet, solange die Heizung an ist: Aufheizzeit, Höchsttemperatur, Pumpzyklen, letzte 7 Tage, Export als CSV |
 | ⚙️ [Einstellungen](https://firsttris.github.io/reactive-volcano-app/docs/usage.html) | Helligkeit, Vibration, °C / °F, Abschaltzeit, Öko-Laden, Dauer-Boost, Bluetooth dauerhaft an, Lade-LED |
 | 🩺 [Selbstdiagnose](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#self-diagnosis) | Liest die Statusregister des Geräts und macht verständliche Hinweise daraus, mit Fehlerbericht für den Support |
+| 🧪 [Ohne Gerät](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#without-a-device) | Demo von Volcano, Venty und Crafty, Workflows bearbeiten, Verlauf ansehen |
+| 💾 [Sicherung](https://firsttris.github.io/reactive-volcano-app/docs/usage.html#app-settings-and-backup) | Workflows, Verlauf und Voreinstellungen in einer Datei, etwa für ein neues Handy |
 | ℹ️ Gerät | Akku und Laden, Seriennummer, Firmware, Betriebszeit, Gerät finden, Werkseinstellungen |
 
 Außerdem: Benachrichtigung und Ton, wenn die Zieltemperatur erreicht ist, automatisches Wiederverbinden,
 wenn die Verbindung abreißt, der Bildschirm bleibt an, solange geheizt wird oder ein Workflow läuft, hell
-und dunkel (folgt dem System), Deutsch und Englisch (folgt dem Browser), installierbare
+und dunkel (folgt dem System), Deutsch und Englisch (folgt dem Browser oder deiner Wahl), installierbare
 [PWA](https://firsttris.github.io/reactive-volcano-app/docs/getting-started.html#install-as-an-app) mit Offline-Start,
 [selbst hostbar](https://firsttris.github.io/reactive-volcano-app/docs/self-hosting.html) als ein kleiner Container.
 Jede Seite ist in der [Bedienung](https://firsttris.github.io/reactive-volcano-app/docs/usage.html) beschrieben.

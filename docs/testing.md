@@ -31,6 +31,11 @@ the whole app against a simulated Web Bluetooth stack, and checks on types, lint
 | `devices/ventyVeazy/protocol.test.ts` | every frame type with byte fixtures, write masks, Veazy inversions, analysis |
 | `devices/*/driver.test.ts` | drivers against fake characteristics: init sequence, notifications, polling, queued writes, dispose |
 | `devices/shared/debouncedWriter.test.ts` | debounce, hold window, newer value during a pending write (with a fake clock) |
+| `devices/volcano/store.test.ts` | switching off, failed commands |
+| `devices/demo/demo.test.ts` | the simulated devices |
+| `bluetooth/connection.test.ts` | connecting, reconnecting, a hanging operation, disconnecting |
+| `utils/bluetoothQueue.test.ts`, `utils/backgroundTimer.test.ts` | timeout of an operation, timers in the background |
+| `utils/backup.test.ts`, `utils/presets.test.ts` | backup file, custom presets |
 | `utils/bluetoothUtils.test.ts`, `utils/heatProgress.test.ts` | helpers, heat status, progress and time-to-target |
 | `hooks/utils/useIndexedDB.test.ts` | the IndexedDB hook against an in-memory mock |
 | `tests/i18n.test.ts` | same keys and placeholders in English and German, every message used, every used key defined |
@@ -69,6 +74,8 @@ Playwright starts the dev server (`bun run dev`, port 5173) and runs the specs i
 | `volcano.spec.ts` | connect, navigation, temperature controls, heater, disconnect |
 | `venty-veazy.spec.ts` | connect and navigation for both models, temperature display |
 | `crafty.spec.ts` | connect, navigation, temperature display |
+| `workflow.spec.ts` | run to the end, pause, resume, stop, lost connection, failed switch-off, recorded session |
+| `offline.spec.ts` | demo, presets, °F steps, editing without a device, backup, language |
 
 ```bash
 bun run test:e2e          # headless

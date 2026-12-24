@@ -29,10 +29,15 @@ support report on screen, but never sends it.
 | What | Where | Key | Purpose |
 |---|---|---|---|
 | Workflows | IndexedDB `VolcanoWorkflowDB` → `keyValueStore` | `workflowList`, `selectedWorkflowId` | your workflows and the last selected one |
-| Theme | `localStorage` | `isDarkModeVReverse` | light / dark choice |
+| History | IndexedDB `VolcanoWorkflowDB` → `keyValueStore` | `sessionHistory` | recorded sessions: device model, time, temperatures |
+| Theme, effects, language | `localStorage` | `isDarkModeVReverse`, `effects`, `PARAGLIDE_LOCALE` | your choices |
+| Notifications | `localStorage` | `notifyTargetReached`, `soundTargetReached` | your choices |
+| Presets, unit | `localStorage` | `temperaturePresets.…`, `lastTemperatureUnit` | your temperature presets, °C or °F without a device |
+| Last device | `localStorage` | `lastBluetoothDevice` | name, type and the browser's own id, to offer it again |
 | App files | Cache Storage (service worker) | `workbox-precache-…` | offline start |
 
-No cookies, no identifiers, no device data. Remove everything through the browser's site settings
+No cookies and no tracking identifiers. The name of a Venty or Veazy contains its serial number, so the
+last device entry does too. Nothing of this is sent anywhere; a backup is a file you save yourself. Remove everything through the browser's site settings
 (*Clear data* for the site), or uninstall the PWA.
 
 ## Bluetooth permissions
@@ -42,8 +47,8 @@ Web Bluetooth is designed so a page cannot reach any device without you:
 - A page can only **ask**; the browser shows its own device chooser and you pick the device.
 - The app filters the chooser to device names starting with `STORZ&BICKEL`, `Storz&Bickel` or `S&B` and
   to the known services, so it never sees unrelated devices.
-- Access lasts for the page session. The app does not use the experimental *persistent permissions* or
-  background scanning; you connect again on every visit.
+- Nothing connects without a tap. Where the browser keeps the permission for a device you picked, the app
+  offers the last used one directly; you can revoke that in the browser's site settings.
 - Closing the tab or tapping *Disconnect* ends the connection.
 
 The app writes only the values its controls represent (temperatures, heater, pump, display and

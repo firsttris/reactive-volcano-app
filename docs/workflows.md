@@ -54,20 +54,39 @@ stateDiagram-v2
 - **Resume**: repeats the interrupted step from its beginning.
 - **Stop**: ends the workflow and switches heater and pump off.
 
-The screen stays on while a workflow runs. The workflow runs **in the app**, not on the device: if
-you close the tab, lock the phone hard enough that the browser suspends the page, or the Bluetooth
-connection drops, the workflow stops where it is. Heater and pump stay in their last state on the
-device, which then follows its own auto-shutdown.
+A workflow also ends by itself, with heater and pump switched off and a message why, when
+
+- the heater is switched off on the device or in the app,
+- the temperature is not reached within 20 minutes,
+- the device does not respond.
+
+If heater or pump cannot be switched off, the app says so and offers to try again. Then switch the
+device off by hand.
+
+**Lost connection.** The workflow runs **in the app**, not on the device. When the connection drops,
+the app cannot switch anything off: heater and pump keep their last state on the device, which then
+follows its own auto-shutdown. Once the app is connected again it switches a running pump off and
+shows the workflow as paused at the interrupted step. *Resume* continues it, for up to 15 minutes
+after the drop and as long as the page was not reloaded.
+
+**In the background.** The screen stays on while a workflow runs. If you switch to another app or lock
+the phone, the browser may slow the page down or suspend it, and a step then takes longer. The app
+tells you when the pump ran longer than planned. Keep the app visible during a workflow.
 
 ## Managing workflows
 
-- **New**: creates an empty workflow; add steps with *Add*.
-- **⋯ menu** on a workflow: rename, edit steps, export, delete. Deleting can be undone from the
-  notification that appears.
-- **Edit steps**: each step opens a form with temperature, hold time and pump time. The temperature
-  is edited in the unit set on the Volcano: the slider jumps in 5° steps (°C or °F), the −/+
-  buttons next to it change single degrees. In Fahrenheit mode the step is stored in °C with one
-  decimal, so every whole °F is kept exactly.
+- **New**: creates an empty workflow and opens its steps.
+- **Tap a workflow** to open its steps. The list shows their number and how long holding and pumping
+  take in total; heating comes on top, it depends on the device.
+- **⋯ menu** on a workflow: rename, edit steps, share as a link, export, delete. Deleting can be undone
+  from the notification that appears.
+- **Edit steps**: tap a step to unfold its temperature, hold time and pump time; changes are saved at
+  once. *Add step* adds one with the values of the step before. The temperature is edited in the unit
+  set on the Volcano: the slider jumps in 5° steps (°C or °F), the −/+ buttons next to it change
+  single degrees. In Fahrenheit mode the step is stored in °C with one decimal, so every whole °F is
+  kept exactly.
+- **Without a device**: *Workflows* on the connect screen opens the same list. Everything works there
+  except starting a workflow.
 - **Import & export** (the download button next to *New*):
   - *Export workflow*: one workflow as `<name>_workflow.json`.
   - *Import single workflow*: adds the workflow from such a file.
@@ -81,10 +100,10 @@ On first start the app creates four workflows you can change or delete:
 
 | Name | Steps |
 |---|---|
-| Ballon | 170 → 220 °C in 5° steps, 5 s pump each (11 steps) |
-| workflow2 | 182, 192, 201, 220 °C |
-| workflow3 | 175 → 195 °C in 5° steps |
-| workflow4 | 174, 199, 213, 222 °C |
+| Balloon | 170 → 220 °C in 5° steps, 5 s pump each (11 steps) |
+| With pauses | 182, 192, 201, 220 °C |
+| Mild | 175 → 195 °C in 5° steps |
+| Strong | 174, 199, 213, 222 °C |
 
 ## File format
 
@@ -112,7 +131,7 @@ twice gives two independent copies.
 {
   "workflows": [
     { "name": "Evening", "workflowSteps": [ … ] },
-    { "name": "Ballon", "workflowSteps": [ … ] }
+    { "name": "Balloon", "workflowSteps": [ … ] }
   ],
   "exportedAt": "2026-10-04T18:00:00.000Z",
   "version": "1.0",
@@ -133,7 +152,8 @@ A file that breaks a rule is rejected as a whole with *Invalid workflow file*; n
 
 In the browser's IndexedDB (database `VolcanoWorkflowDB`, store `keyValueStore`, keys `workflowList`
 and `selectedWorkflowId`). They stay on this device and in this browser profile: another browser,
-another phone or a private window starts with the examples. Use export / import to move them.
+another phone or a private window starts with the examples. Use export / import or a
+[backup](usage.md#app-settings-and-backup) to move them.
 Clearing the site data in the browser deletes them. See [Privacy & security](privacy-security.md).
 
 ## Safety

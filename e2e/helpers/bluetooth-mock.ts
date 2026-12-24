@@ -57,6 +57,8 @@ export interface MockBluetooth {
   _connectDelayMs: number;
   /** Characteristics (by the start of their UUID) that refuse writes */
   _failWrites: string[];
+  /** Leaves the current temperature where it is while heating */
+  _keepTemperature: boolean;
   /** Start of the UUID of every written characteristic, in order */
   _writes: string[];
   /** How often the device chooser was opened */
@@ -584,6 +586,7 @@ export async function mockBluetooth(
         };
         // The device is at its target at once, so workflows are quick to test
         const heat = () => {
+          if (bluetooth._keepTemperature) return;
           const activity = state[`1010000c${base}`].value ?? [];
           const target = control[`10110003${base}`].value;
           if (!(activity[0] & 0x20) || !target) return;
@@ -918,6 +921,7 @@ export async function mockBluetooth(
         _requestDeviceCalls: 0,
         _connectDelayMs: 0,
         _failWrites: [],
+        _keepTemperature: false,
         _writes: [],
         requestDevice: async (options: unknown) => {
           bluetooth._requestDeviceCalls++;
