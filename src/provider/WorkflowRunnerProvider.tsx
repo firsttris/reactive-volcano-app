@@ -32,7 +32,13 @@ const createWorkflowRunner = () => {
   const showToast = useToast();
   const { isDemo } = useBluetooth();
   const demo = untrack(isDemo);
-  const interrupted = demo ? undefined : takeInterruptedRun();
+  const cutOff = demo ? undefined : takeInterruptedRun();
+  // Without a device the workflow may have been deleted or replaced
+  const interrupted = untrack(workflowList).some(
+    (workflow) => workflow.id === cutOff?.workflowId
+  )
+    ? cutOff
+    : undefined;
   // For the cleanup, where signals are no place to read from
   let runningId = interrupted?.workflowId;
   const [runningWorkflowId, setRunningWorkflowId] = createSignal(
