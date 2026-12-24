@@ -44,7 +44,7 @@ export const WorkflowForm: Component = () => {
   const handleSubmit = (event: Event) => {
     event.preventDefault();
     if (!workflowStep()) return;
-    editWorkflowStepInList(workflowId(), stepId(), {
+    editWorkflowStepInList(workflowId(), {
       id: stepId(),
       temperature: temperature(),
       holdTimeInSeconds: holdTime(),

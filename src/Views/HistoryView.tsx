@@ -29,6 +29,7 @@ import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
 import { useHistory } from "../provider/HistoryProvider";
 import { useTemperatureFormat } from "../provider/LiveSessionProvider";
+import { downloadFile } from "../utils/download";
 import {
   type Session,
   sessionsToCsv,
@@ -72,14 +73,12 @@ const timeLabel = (time: number) =>
     minute: "2-digit",
   }).format(time);
 
-const downloadCsv = (sessions: Session[]) => {
-  const blob = new Blob([sessionsToCsv(sessions)], { type: "text/csv" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `sessions_${new Date().toISOString().split("T")[0]}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-};
+const downloadCsv = (sessions: Session[]) =>
+  downloadFile(
+    `sessions_${new Date().toISOString().split("T")[0]}.csv`,
+    sessionsToCsv(sessions),
+    "text/csv"
+  );
 
 /** Small curve of one session, scaled to its own range */
 const Sparkline = (props: { samples: [number, number][] }) => {
