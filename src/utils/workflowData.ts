@@ -7,6 +7,13 @@ export interface WorkflowStep {
   pumpTimeInSeconds: number;
 }
 
+/** Hold and pump time of all steps; heating up comes on top */
+export const stepSeconds = (steps: WorkflowStep[]) =>
+  steps.reduce(
+    (sum, step) => sum + step.holdTimeInSeconds + step.pumpTimeInSeconds,
+    0
+  );
+
 export const workflow0: WorkflowStep[] = [
   {
     id: "default-step-0",
@@ -177,17 +184,17 @@ export const initialListOfWorkflows: Workflow[] = [
     workflowSteps: workflow0,
   },
   {
-    name: m.workflow_defaultName({ number: 2 }),
+    name: m.workflow_defaultPauses(),
     id: "default-2",
     workflowSteps: workflow1,
   },
   {
-    name: m.workflow_defaultName({ number: 3 }),
+    name: m.workflow_defaultMild(),
     id: "default-3",
     workflowSteps: workflow2,
   },
   {
-    name: m.workflow_defaultName({ number: 4 }),
+    name: m.workflow_defaultStrong(),
     id: "default-4",
     workflowSteps: workflow3,
   },

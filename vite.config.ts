@@ -8,7 +8,8 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   plugins: [
     // messages/{en,de}.json → src/paraglide (typed message functions). No
-    // backend and no switcher: the browser language decides, English otherwise.
+    // backend: the language chosen in the settings, else the one of the browser,
+    // English otherwise. Keep in step with the "i18n" script in package.json.
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",
@@ -19,7 +20,7 @@ export default defineConfig({
         process.env.NODE_ENV === "production"
           ? "message-modules"
           : "locale-modules",
-      strategy: ["preferredLanguage", "baseLocale"],
+      strategy: ["localStorage", "preferredLanguage", "baseLocale"],
     }),
     legacy({
       targets: ["iOS >= 10", "Safari >= 10"],

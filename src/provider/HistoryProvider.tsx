@@ -3,6 +3,7 @@ import { type Accessor, createContext, createMemo, useContext } from "solid-js";
 import { useIndexedDB } from "../hooks/utils/useIndexedDB";
 import {
   addSession,
+  mergeSessions,
   type Session,
   sanitizeSession,
 } from "../utils/sessionHistory";
@@ -10,6 +11,8 @@ import {
 interface HistoryContextType {
   sessions: Accessor<Session[]>;
   add: (session: Session) => void;
+  /** Adds sessions from a backup; known ones are kept as they are */
+  merge: (sessions: Session[]) => void;
   clear: () => void;
 }
 
@@ -26,6 +29,7 @@ export const HistoryProvider = (props: { children: JSX.Element }) => {
       value={{
         sessions,
         add: (session) => setSessions((prev) => addSession(prev, session)),
+        merge: (added) => setSessions((prev) => mergeSessions(prev, added)),
         clear: () => setSessions([]),
       }}
     >

@@ -29,7 +29,7 @@ import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
 import { useHistory } from "../provider/HistoryProvider";
 import { useTemperatureFormat } from "../provider/LiveSessionProvider";
-import { downloadFile } from "../utils/download";
+import { downloadFile } from "../utils/files";
 import {
   type Session,
   sessionsToCsv,

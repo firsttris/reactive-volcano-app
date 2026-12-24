@@ -146,7 +146,7 @@ interface AppHeaderProps {
 
 /** Device name, connection status, theme toggle and disconnect */
 export const AppHeader = (props: AppHeaderProps) => {
-  const { connectionState, deviceInfo } = useBluetooth();
+  const { connectionState, deviceInfo, isDemo } = useBluetooth();
 
   const isConnected = () => connectionState() === ConnectionState.CONNECTED;
   const isConnecting = () => connectionState() === ConnectionState.CONNECTING;
@@ -175,7 +175,9 @@ export const AppHeader = (props: AppHeaderProps) => {
             <Match when={isConnecting()}>{m.connection_connecting()}</Match>
             <Match when={isConnected()}>
               <span class="size-1.5 shrink-0 rounded-full bg-success" />
-              <span class="truncate">{m.connection_connected()}</span>
+              <span class="truncate">
+                {isDemo() ? m.connection_demo() : m.connection_connected()}
+              </span>
             </Match>
           </Switch>
         </div>

@@ -171,6 +171,64 @@ export const sanitizeSession = (session: Session): Session =>
 export const addSession = (sessions: Session[], session: Session) =>
   [session, ...sessions].slice(0, MAX_STORED_SESSIONS);
 
+/** Both lists without duplicates, newest first */
+export const mergeSessions = (sessions: Session[], added: Session[]) => {
+  const known = new Set(sessions.map((session) => session.id));
+  return [...sessions, ...added.filter((session) => !known.has(session.id))]
+    .sort((a, b) => b.startedAt - a.startedAt)
+    .slice(0, MAX_STORED_SESSIONS);
+};
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+const isNumberOrNull = (value: unknown): value is number | null =>
+  value === null || isNumber(value);
+
+/** A session from a backup file, or null if it is invalid */
+export const toSession = (data: unknown): Session | null => {
+  if (typeof data !== "object" || data === null) return null;
+  const {
+    id,
+    device,
+    startedAt,
+    durationSeconds,
+    maxTarget,
+    peakTemp,
+    heatUpSeconds,
+    pumpCycles,
+    samples,
+  } = data as Record<string, unknown>;
+  if (
+    typeof id !== "string" ||
+    typeof device !== "string" ||
+    !isNumber(startedAt) ||
+    !isNumber(durationSeconds) ||
+    !isNumber(maxTarget) ||
+    !isNumberOrNull(peakTemp) ||
+    !isNumberOrNull(heatUpSeconds) ||
+    !isNumber(pumpCycles) ||
+    !Array.isArray(samples) ||
+    samples.length > MAX_SESSION_POINTS ||
+    !samples.every(
+      (sample) =>
+        Array.isArray(sample) && sample.length === 2 && sample.every(isNumber)
+    )
+  ) {
+    return null;
+  }
+  return {
+    id,
+    device,
+    startedAt,
+    durationSeconds,
+    maxTarget,
+    peakTemp,
+    heatUpSeconds,
+    pumpCycles,
+    samples,
+  };
+};
+
 const csvField = (value: string | number | null) => {
   const text = value === null ? "" : String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

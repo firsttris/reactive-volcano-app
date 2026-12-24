@@ -1,4 +1,5 @@
 import { createEffect, createSignal, onCleanup } from "solid-js";
+import type { DemoFamily } from "../devices/demo";
 import {
   connectGatt,
   hasUserActivation,
@@ -154,7 +155,10 @@ export const createBluetoothConnection = () => {
     await active?.driver.dispose();
   };
 
+  const [isDemo, setIsDemo] = createSignal(false);
+
   const releaseDevice = () => {
+    setIsDemo(false);
     const currentDevice = device();
     if (currentDevice) {
       currentDevice.removeEventListener(
@@ -386,6 +390,19 @@ export const createBluetoothConnection = () => {
 
   const connect = () => chooseDevice();
 
+  /** Shows a simulated device; no Bluetooth, nothing is remembered */
+  const connectDemo = async (family: DemoFamily) => {
+    const { token } = startAttempt();
+    setConnectionError(undefined);
+    const { openDemo } = await import("../devices/demo");
+    if (token !== reconnectToken) return;
+    const { active, info } = openDemo(family);
+    setDeviceInfo(info);
+    setActiveDriver(active);
+    setIsDemo(true);
+    setConnectionState(ConnectionState.CONNECTED);
+  };
+
   /**
    * Connects the last used device without the chooser. The system only
    * connects a device it has recently seen advertising. Where advertisements
@@ -454,6 +471,8 @@ export const createBluetoothConnection = () => {
 
   return {
     connect,
+    connectDemo,
+    isDemo,
     connectKnownDevice,
     knownDevice,
     knownDeviceInRange,

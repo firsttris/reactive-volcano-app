@@ -5,6 +5,7 @@ import {
   createMemo,
   createSignal,
   flush,
+  untrack,
   useContext,
 } from "solid-js";
 import { useWakeLock } from "../hooks/utils/useWakeLock";
@@ -13,6 +14,7 @@ import {
   type WorkflowFailure,
 } from "../hooks/volcano/useWorkflowScheduler";
 import { m } from "../paraglide/messages";
+import { useBluetooth } from "./BluetoothProvider";
 import { useToast } from "./ToastProvider";
 import { useVolcano } from "./VolcanoProvider";
 import { useWorkflowContext } from "./WorkflowProvider";
@@ -28,7 +30,9 @@ const createWorkflowRunner = () => {
     useWorkflowContext();
   const { state, actions, derived } = useVolcano();
   const showToast = useToast();
-  const interrupted = takeInterruptedRun();
+  const { isDemo } = useBluetooth();
+  const demo = untrack(isDemo);
+  const interrupted = demo ? undefined : takeInterruptedRun();
   // For the cleanup, where signals are no place to read from
   let runningId = interrupted?.workflowId;
   const [runningWorkflowId, setRunningWorkflowId] = createSignal(
@@ -61,7 +65,8 @@ const createWorkflowRunner = () => {
       onPumpOverrun: (seconds) =>
         showToast({ message: m.workflow_pumpOverrun({ seconds }) }),
       onInterrupted: (step) => {
-        if (runningId) keepInterruptedRun(runningId, step);
+        // A demo must not be continued on a real device
+        if (runningId && !demo) keepInterruptedRun(runningId, step);
       },
     }
   );
@@ -115,7 +120,7 @@ const createWorkflowRunner = () => {
   };
 };
 
-type WorkflowRunner = ReturnType<typeof createWorkflowRunner>;
+export type WorkflowRunner = ReturnType<typeof createWorkflowRunner>;
 
 const WorkflowRunnerContext = createContext<WorkflowRunner>();
 

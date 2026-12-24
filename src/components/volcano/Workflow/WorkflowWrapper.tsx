@@ -5,6 +5,7 @@ import { m } from "../../../paraglide/messages";
 import { useBluetooth } from "../../../provider/BluetoothProvider";
 import { LiveSessionProvider } from "../../../provider/LiveSessionProvider";
 import { useVolcano, VolcanoProvider } from "../../../provider/VolcanoProvider";
+import { VolcanoWorkflowArea } from "../../../provider/WorkflowAreaProvider";
 import {
   useWorkflowRunner,
   WorkflowRunnerProvider,
@@ -118,7 +119,9 @@ export const WorkflowWrapper = (props: RouteSectionProps) => {
     <VolcanoProvider>
       <WorkflowRunnerProvider>
         <VolcanoLiveSession>
-          <VolcanoShell>{props.children}</VolcanoShell>
+          <VolcanoWorkflowArea>
+            <VolcanoShell>{props.children}</VolcanoShell>
+          </VolcanoWorkflowArea>
         </VolcanoLiveSession>
       </WorkflowRunnerProvider>
     </VolcanoProvider>

@@ -1,5 +1,5 @@
 import { m } from "../../paraglide/messages";
-import { downloadJson } from "../../utils/download";
+import { downloadJson } from "../../utils/files";
 import {
   initialListOfWorkflows,
   type Workflow,
@@ -56,6 +56,7 @@ export const useWorkflow = () => {
     };
     setWorkflowList((list) => [...list, newWorkflow]);
     setSelectedWorkflowId(newWorkflow.id);
+    return newWorkflow.id;
   };
 
   /** Changes one workflow; an unknown id changes nothing */
@@ -130,12 +131,18 @@ export const useWorkflow = () => {
   const exportAllWorkflows = () => {
     const now = new Date().toISOString();
     downloadJson(`all_workflows_${now.split("T")[0]}.json`, {
-      workflows: workflowList().map(withoutIds),
+      workflows: sharedWorkflows(),
       exportedAt: now,
       version: "1.0",
       totalWorkflows: workflowList().length,
     });
   };
+
+  /** All workflows as they go into a file */
+  const sharedWorkflows = () => workflowList().map(withoutIds);
+
+  const replaceWorkflows = (workflows: SharedWorkflow[]) =>
+    setWorkflowList(workflows.map(withFreshIds));
 
   /** Adds a workflow from a file; rejects if the file is invalid */
   const importWorkflow = async (file: File) => {
@@ -150,11 +157,11 @@ export const useWorkflow = () => {
     if (!Array.isArray(workflows)) {
       throw new Error("Invalid workflows file structure");
     }
-    setWorkflowList(
+    replaceWorkflows(
       workflows.map((data) => {
         const workflow = parseWorkflowFile(data);
         if (!workflow) throw new Error("Invalid workflow in file");
-        return withFreshIds(workflow);
+        return workflow;
       })
     );
   };
@@ -179,6 +186,8 @@ export const useWorkflow = () => {
     importWorkflow,
     exportAllWorkflows,
     addSharedWorkflow,
+    sharedWorkflows,
+    replaceWorkflows,
     importAllWorkflows,
   };
 };

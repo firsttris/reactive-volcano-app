@@ -9,3 +9,15 @@ export const downloadFile = (name: string, text: string, type: string) => {
 
 export const downloadJson = (name: string, data: unknown) =>
   downloadFile(name, JSON.stringify(data, null, 2), "application/json");
+
+/** Lets the user pick a JSON file */
+export const pickJsonFile = (onPick: (file: File) => void) => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json";
+  input.onchange = (event) => {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) onPick(file);
+  };
+  input.click();
+};

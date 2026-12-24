@@ -13,6 +13,7 @@ import { useWakeLock } from "../hooks/utils/useWakeLock";
 import { m } from "../paraglide/messages";
 import { formatTemperature } from "../utils/bluetoothUtils";
 import type { TemperatureSample } from "../utils/heatProgress";
+import { readLastUnitIsCelsius, storeLastUnit } from "../utils/lastUnit";
 import { alertTargetReached } from "../utils/notify";
 import {
   type ActiveSession,
@@ -47,7 +48,8 @@ interface LiveSession {
   isCelsius: Accessor<boolean>;
 }
 
-const LiveSessionContext = createContext<LiveSession>();
+// Null without a device, where only the format is needed
+const LiveSessionContext = createContext<LiveSession | null>(null);
 
 /**
  * Keeps the recent temperature curve and records heater sessions into the
@@ -58,10 +60,11 @@ export const LiveSessionProvider = (props: {
   children: JSX.Element;
 }) => {
   const history = useHistory();
-  const { deviceInfo } = useBluetooth();
+  const { deviceInfo, isDemo } = useBluetooth();
   // A deliberate snapshot: the provider only lives while one device is
   // connected, and on disconnect deviceInfo is already reset
   const device = untrack(() => deviceLabel(deviceInfo()));
+  const demo = untrack(isDemo);
   const [samples, setSamples] = createSignal<TemperatureSample[]>([]);
   const isCelsius = () => props.reading().isCelsius ?? true;
   let active: ActiveSession | undefined;
@@ -89,7 +92,8 @@ export const LiveSessionProvider = (props: {
     if (!active) return;
     const session = finishSession(active, device, time, crypto.randomUUID());
     active = undefined;
-    if (session) history.add(session);
+    // A demo is not worth remembering
+    if (session && !demo) history.add(session);
   };
 
   const record = (reading: LiveReading) => {
@@ -125,6 +129,13 @@ export const LiveSessionProvider = (props: {
       finish(time);
     }
   };
+
+  createEffect(
+    () => (props.reading().ready ? isCelsius() : undefined),
+    (celsius) => {
+      if (celsius !== undefined) storeLastUnit(celsius);
+    }
+  );
 
   // Keep the screen on while the device heats, on every tab
   useWakeLock(() => props.reading().heating);
@@ -165,5 +176,5 @@ export const useLiveSamples = () => {
 export const useTemperatureFormat = () => {
   const context = useContext(LiveSessionContext);
   return (celsius: number) =>
-    formatTemperature(celsius, context?.isCelsius() ?? true);
+    formatTemperature(celsius, context?.isCelsius() ?? readLastUnitIsCelsius());
 };

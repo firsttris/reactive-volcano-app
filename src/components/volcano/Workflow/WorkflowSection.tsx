@@ -1,7 +1,10 @@
+import { useNavigate } from "@solidjs/router";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { m } from "../../../paraglide/messages";
 import { useToast } from "../../../provider/ToastProvider";
+import { useWorkflowArea } from "../../../provider/WorkflowAreaProvider";
 import { useWorkflowContext } from "../../../provider/WorkflowProvider";
+import { pickJsonFile } from "../../../utils/files";
 import {
   clearPendingWorkflow,
   decodeWorkflow,
@@ -36,18 +39,6 @@ const MenuItemText = (props: { title: string; description: string }) => (
   </span>
 );
 
-/** Lets the user pick a JSON file */
-const pickJsonFile = (onPick: (file: File) => void) => {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".json";
-  input.onchange = (event) => {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (file) onPick(file);
-  };
-  input.click();
-};
-
 export const WorkFlowSection = () => {
   const workflow = useWorkflowContext();
   const {
@@ -59,6 +50,11 @@ export const WorkFlowSection = () => {
     addSharedWorkflow,
   } = workflow;
   const showToast = useToast();
+  const navigate = useNavigate();
+  const { stepsRoute } = useWorkflowArea();
+
+  // A new workflow is empty, so go straight to its steps
+  const addWorkflow = () => navigate(stepsRoute(addWorkflowToList()));
 
   // Replacing every workflow needs a confirmation first
   const [pendingImportAll, setPendingImportAll] = createSignal<File>();
@@ -157,7 +153,7 @@ export const WorkFlowSection = () => {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button onClick={addWorkflowToList}>
+            <Button onClick={addWorkflow}>
               <Plus />
               {m.workflow_new()}
             </Button>
@@ -172,7 +168,7 @@ export const WorkFlowSection = () => {
         fallback={
           <div class="flex flex-col items-center gap-4 rounded-card border border-dashed px-6 py-12 text-center text-muted-foreground text-sm">
             {m.workflow_empty()}
-            <Button variant="secondary" onClick={addWorkflowToList}>
+            <Button variant="secondary" onClick={addWorkflow}>
               <Plus />
               {m.workflow_add()}
             </Button>

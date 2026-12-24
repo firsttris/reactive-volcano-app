@@ -20,6 +20,7 @@ const page = <T, K extends keyof T>(load: () => Promise<T>, name: K) =>
 const volcano = () => import("./devices/pages/volcano");
 const ventyVeazy = () => import("./devices/pages/ventyVeazy");
 const crafty = () => import("./devices/pages/crafty");
+const offline = () => import("./devices/pages/offline");
 const history = () => import("./Views/HistoryView");
 
 const WorkflowWrapper = page(volcano, "WorkflowWrapper");
@@ -27,13 +28,16 @@ const VolcanoView = page(volcano, "VolcanoView");
 const WorkFlowSection = page(volcano, "WorkFlowSection");
 const VolcanoSettingsView = page(volcano, "VolcanoSettingsView");
 const WorkflowList = page(volcano, "WorkflowList");
-const WorkflowForm = page(volcano, "WorkflowForm");
 const VentyVeazyShell = page(ventyVeazy, "VentyVeazyShell");
 const VentyVeazyView = page(ventyVeazy, "VentyVeazyView");
 const VentyVeazySettingsView = page(ventyVeazy, "VentyVeazySettingsView");
 const CraftyShell = page(crafty, "CraftyShell");
 const CraftyView = page(crafty, "CraftyView");
 const CraftySettingsView = page(crafty, "CraftySettingsView");
+const OfflineShell = page(offline, "OfflineShell");
+const OfflineWorkflows = page(offline, "WorkFlowSection");
+const OfflineWorkflow = page(offline, "WorkflowList");
+const OfflineSettingsView = page(offline, "OfflineSettingsView");
 const HistoryView = page(history, "HistoryView");
 
 // Vite's BASE_URL has a trailing slash ("/reactive-volcano-app/"), which the
@@ -52,6 +56,17 @@ const Router = createRouter({
         { path: ROUTES.ROOT, component: DeviceRouter },
         // Connection screen when no device is connected
         { path: ROUTES.CONNECT, component: Connect },
+        // Workflows, history and app settings without a device
+        {
+          path: ROUTES.OFFLINE.BASE,
+          component: OfflineShell,
+          children: [
+            { path: ROUTES.OFFLINE.WORKFLOWS, component: OfflineWorkflows },
+            { path: ROUTES.OFFLINE.WORKFLOW, component: OfflineWorkflow },
+            { path: ROUTES.OFFLINE.HISTORY, component: HistoryView },
+            { path: ROUTES.OFFLINE.SETTINGS, component: OfflineSettingsView },
+          ],
+        },
         // Device-specific views
         {
           path: ROUTES.DEVICE.BASE,
@@ -80,10 +95,6 @@ const Router = createRouter({
                     {
                       path: ROUTES.DEVICE.VOLCANO.WORKFLOW.LIST,
                       component: WorkflowList,
-                    },
-                    {
-                      path: ROUTES.DEVICE.VOLCANO.WORKFLOW.FORM,
-                      component: WorkflowForm,
                     },
                   ],
                 },

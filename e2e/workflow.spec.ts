@@ -24,7 +24,9 @@ const startWorkflow = async (page: Page, index = 1) => {
     .getByRole("button", { name: "Start", exact: true })
     .nth(index)
     .click();
-  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true })
+  ).toBeVisible();
 };
 
 const writes = (page: Page) =>
@@ -57,13 +59,15 @@ test.describe("Workflow - Ablauf", () => {
     await startWorkflow(page);
     await expect(page.getByText(/^Holding/).last()).toBeVisible();
 
-    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(page.getByText("Paused").last()).toBeVisible();
     await page.getByRole("button", { name: "Resume" }).click();
     await expect(page.getByText(/^Holding/).last()).toBeVisible();
 
     await page.getByRole("button", { name: "Stop" }).first().click();
-    await expect(page.getByRole("button", { name: "Pause" })).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true })
+    ).toBeHidden();
     await expect
       .poll(() => writes(page))
       .toEqual(expect.arrayContaining([HEATER_OFF, PUMP_OFF]));
@@ -97,8 +101,64 @@ test.describe("Workflow - Ablauf", () => {
       page.getByText("Paused, connection was lost").last()
     ).toBeVisible({ timeout: 10_000 });
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true })
+    ).toBeVisible();
   });
+});
+
+test("Workflow - sollte einen geteilten Workflow bis zum Ende ausführen", async ({
+  page,
+  bluetoothDevice,
+}) => {
+  await bluetoothDevice("VOLCANO");
+  const code = Buffer.from(
+    JSON.stringify({
+      n: "Short",
+      s: [
+        [180, 0, 1],
+        [190, 1, 1],
+      ],
+    })
+  ).toString("base64url");
+  await page.goto(`/?workflow=${code}`);
+  await page
+    .getByRole("button", { name: /Connect/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).last().click();
+
+  await expect(page.getByText("Step 2/2").first()).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(
+    page.getByRole("button", { name: "Pause", exact: true })
+  ).toBeHidden({
+    timeout: 10_000,
+  });
+  const log = await writes(page);
+  expect(log.filter((uuid) => uuid === "10110013")).toHaveLength(2);
+  expect(log.slice(-2).sort()).toEqual([HEATER_OFF, PUMP_OFF]);
+});
+
+test("Verlauf - sollte eine Session aufzeichnen", async ({
+  page,
+  bluetoothDevice,
+}) => {
+  await page.clock.install();
+  await bluetoothDevice("VOLCANO");
+  await connect(page);
+  const heater = page.getByRole("button", { name: /^Heater/ });
+  await heater.click();
+  await expect(heater).toHaveAttribute("aria-pressed", "true");
+  await page.clock.fastForward(60_000);
+  await heater.click();
+  await expect(heater).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("listitem")).toContainText("Volcano Hybrid");
 });
 
 test.describe("Volcano Gerät - Trennen im Betrieb", () => {
