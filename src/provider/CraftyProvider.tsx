@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createContext, Show, useContext } from "solid-js";
 import type { CraftyDriver } from "../devices/crafty/driver";
 import { type CraftyStore, createCraftyStore } from "../devices/crafty/store";
+import { useCommandFailure } from "../hooks/useCommandFailure";
 import { useBluetooth } from "./BluetoothProvider";
 
 const CraftyContext = createContext<CraftyStore>();
@@ -12,9 +13,10 @@ const CraftyStoreProvider = (props: {
 }) => {
   // Read once on purpose: one store per driver instance
   const { reportStartFailure } = useBluetooth();
-  const store = createCraftyStore(props.driver, (error) =>
-    reportStartFailure(props.driver, error)
-  );
+  const store = createCraftyStore(props.driver, {
+    onStartFailed: (error) => reportStartFailure(props.driver, error),
+    onCommandFailed: useCommandFailure(),
+  });
   return <CraftyContext value={store}>{props.children}</CraftyContext>;
 };
 

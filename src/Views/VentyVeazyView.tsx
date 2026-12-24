@@ -92,6 +92,39 @@ const VentyVeazyLiveSession = (props: { children: JSX.Element }) => {
   );
 };
 
+const VentyVeazyFrame = (props: { children: JSX.Element }) => {
+  const { state, actions } = useVentyVeazy();
+  return (
+    <DeviceShell
+      device={{
+        isRunning:
+          (state.status?.heaterMode ?? HeaterMode.OFF) !== HeaterMode.OFF,
+        switchOff: actions.switchOff,
+      }}
+      headerTrailing={<VentyVeazyBattery />}
+      tabs={[
+        {
+          href: buildRoute.ventyVeazyRoot(),
+          label: m.nav_control(),
+          icon: Thermometer,
+        },
+        {
+          href: buildRoute.ventyVeazyHistory(),
+          label: m.nav_history(),
+          icon: History,
+        },
+        {
+          href: buildRoute.ventyVeazySettings(),
+          label: m.settings_title(),
+          icon: SlidersHorizontal,
+        },
+      ]}
+    >
+      {props.children}
+    </DeviceShell>
+  );
+};
+
 /** Wrapper for all Venty/Veazy routes: device store, header and tabs */
 export const VentyVeazyShell = (props: RouteSectionProps) => {
   const navigate = useNavigate();
@@ -112,28 +145,7 @@ export const VentyVeazyShell = (props: RouteSectionProps) => {
   return (
     <VentyVeazyProvider>
       <VentyVeazyLiveSession>
-        <DeviceShell
-          headerTrailing={<VentyVeazyBattery />}
-          tabs={[
-            {
-              href: buildRoute.ventyVeazyRoot(),
-              label: m.nav_control(),
-              icon: Thermometer,
-            },
-            {
-              href: buildRoute.ventyVeazyHistory(),
-              label: m.nav_history(),
-              icon: History,
-            },
-            {
-              href: buildRoute.ventyVeazySettings(),
-              label: m.settings_title(),
-              icon: SlidersHorizontal,
-            },
-          ]}
-        >
-          {props.children}
-        </DeviceShell>
+        <VentyVeazyFrame>{props.children}</VentyVeazyFrame>
       </VentyVeazyLiveSession>
     </VentyVeazyProvider>
   );

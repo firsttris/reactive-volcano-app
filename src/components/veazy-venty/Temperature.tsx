@@ -18,8 +18,6 @@ export const Temperature = () => {
   const heaterMode = () => state.status?.heaterMode ?? HeaterMode.OFF;
   const isHeating = () => heaterMode() !== HeaterMode.OFF;
 
-  // Keep the screen on while the device heats
-
   /** The temperature the device heats to, in °C, including boost */
   const effectiveCelsius = () => {
     const status = state.status;

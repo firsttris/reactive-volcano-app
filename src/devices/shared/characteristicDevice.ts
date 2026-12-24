@@ -14,6 +14,8 @@ export interface CharacteristicDevice<Key extends string, Values> {
   /** Reads all readable values, then enables the notifications */
   start(): Promise<void>;
   read(key: Key): Promise<void>;
+  /** Reads all readable values again, e.g. after a failed write */
+  refresh(): Promise<void>;
   write(key: Key, value: ArrayBuffer): Promise<void>;
   /** Performs several writes as one queue entry, so nothing gets in between */
   writeSequence(writes: [Key, ArrayBuffer][]): Promise<void>;
@@ -57,10 +59,14 @@ export const createCharacteristicDevice = <Key extends string, Values>(
     if (value && !disposed) emit(reader(value));
   };
 
-  const start = async () => {
+  const refresh = async () => {
     for (const key of Object.keys(readers) as Key[]) {
       await read(key);
     }
+  };
+
+  const start = async () => {
+    await refresh();
     for (const key of notifying) {
       const characteristic = characteristics[key];
       const reader = readers[key];
@@ -89,6 +95,7 @@ export const createCharacteristicDevice = <Key extends string, Values>(
     },
     start,
     read,
+    refresh,
     async write(key, value) {
       const characteristic = require(key);
       if (disposed) return;

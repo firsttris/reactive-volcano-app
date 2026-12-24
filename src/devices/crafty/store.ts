@@ -1,6 +1,7 @@
 import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
+import type { StoreCallbacks } from "../shared/storeCallbacks";
 import type { CraftyDriver, CraftyUpdate, CraftyValues } from "./driver";
 import {
   analyzeCrafty,
@@ -35,8 +36,7 @@ export interface CraftyState extends CraftyValues {
  */
 export const createCraftyStore = (
   driver: CraftyDriver,
-  /** Told when the first reads fail, so the app can report it */
-  onStartFailed?: (error: unknown) => void
+  { onStartFailed, onCommandFailed }: StoreCallbacks = {}
 ) => {
   const [state, setState] = createStore<CraftyState>({
     loaded: false,
@@ -57,9 +57,16 @@ export const createCraftyStore = (
     akkuStatus2: null,
   });
 
+  /** Reports a change the device did not take over and shows its real state */
+  const handleFailure = (error: unknown) => {
+    onCommandFailed?.(error);
+    driver.refresh().catch(() => {});
+  };
+
   const writer = createDebouncedWriter<DebouncedField>({
     debounceMs: WRITE_DEBOUNCE_MS,
     holdAfterWriteMs: IGNORE_UPDATES_AFTER_WRITE_MS,
+    onError: handleFailure,
   });
 
   const handleUpdate = (update: CraftyUpdate) => {
@@ -91,8 +98,10 @@ export const createCraftyStore = (
     writer.dispose();
   });
 
-  const logError = (action: string) => (error: unknown) =>
+  const logFailure = (action: string) => (error: unknown) => {
     console.error(`Crafty ${action} failed:`, error);
+    handleFailure(error);
+  };
 
   // Show the change right away; the read-back confirms it
   const setStatusRegister2Bit = (bit: number, set: boolean, action: string) => {
@@ -100,7 +109,7 @@ export const createCraftyStore = (
     setState((draft) => {
       draft.statusRegister2 = value;
     });
-    return driver.setStatusRegister2(value).catch(logError(action));
+    return driver.setStatusRegister2(value).catch(logFailure(action));
   };
 
   const actions = {
@@ -146,19 +155,31 @@ export const createCraftyStore = (
         driver.setAutoOffCountdown(value)
       );
     },
-    toggleHeater() {
-      const turnOn = !isHeaterActive(state.projectRegister);
+    async setHeater(on: boolean) {
       // Show the new state right away; the project register notification
       // confirms it
-      setState((draft) => {
-        draft.projectRegister =
-          draft.projectRegister ^ ProjectRegisterBit.HEATER_ACTIVE;
-      });
-      const command = turnOn ? driver.heaterOn() : driver.heaterOff();
-      return command.catch(logError("heater toggle"));
+      const show = (active: boolean) =>
+        setState((draft) => {
+          draft.projectRegister = withBit(
+            draft.projectRegister,
+            ProjectRegisterBit.HEATER_ACTIVE,
+            active
+          );
+        });
+      show(on);
+      try {
+        await (on ? driver.heaterOn() : driver.heaterOff());
+      } catch (error) {
+        show(!on);
+        throw error;
+      }
     },
+    toggleHeater: () =>
+      actions
+        .setHeater(!isHeaterActive(state.projectRegister))
+        .catch(logFailure("heater toggle")),
     factoryReset() {
-      return driver.factoryReset().catch(logError("factory reset"));
+      return driver.factoryReset().catch(logFailure("factory reset"));
     },
     setVibration(enabled: boolean) {
       return setStatusRegister2Bit(

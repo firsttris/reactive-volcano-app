@@ -22,8 +22,6 @@ import { ConnectionState } from "../utils/uuids";
 export const CraftyView: Component = () => {
   const { actions, derived, isCraftyPlus } = useCrafty();
 
-  // Keep the screen on while the device heats
-
   return (
     <>
       <ShutdownTime />
@@ -74,6 +72,38 @@ const CraftyLiveSession = (props: { children: JSX.Element }) => {
   );
 };
 
+const CraftyFrame = (props: { children: JSX.Element }) => {
+  const { actions, derived } = useCrafty();
+  return (
+    <DeviceShell
+      device={{
+        isRunning: derived.isHeaterActive(),
+        switchOff: () => actions.setHeater(false),
+      }}
+      headerTrailing={<CraftyBattery />}
+      tabs={[
+        {
+          href: buildRoute.craftyRoot(),
+          label: m.nav_control(),
+          icon: Thermometer,
+        },
+        {
+          href: buildRoute.craftyHistory(),
+          label: m.nav_history(),
+          icon: History,
+        },
+        {
+          href: buildRoute.craftySettings(),
+          label: m.settings_title(),
+          icon: SlidersHorizontal,
+        },
+      ]}
+    >
+      {props.children}
+    </DeviceShell>
+  );
+};
+
 /** Wrapper for all Crafty routes: device store, header and tabs */
 export const CraftyShell = (props: RouteSectionProps) => {
   const navigate = useNavigate();
@@ -94,28 +124,7 @@ export const CraftyShell = (props: RouteSectionProps) => {
   return (
     <CraftyProvider>
       <CraftyLiveSession>
-        <DeviceShell
-          headerTrailing={<CraftyBattery />}
-          tabs={[
-            {
-              href: buildRoute.craftyRoot(),
-              label: m.nav_control(),
-              icon: Thermometer,
-            },
-            {
-              href: buildRoute.craftyHistory(),
-              label: m.nav_history(),
-              icon: History,
-            },
-            {
-              href: buildRoute.craftySettings(),
-              label: m.settings_title(),
-              icon: SlidersHorizontal,
-            },
-          ]}
-        >
-          {props.children}
-        </DeviceShell>
+        <CraftyFrame>{props.children}</CraftyFrame>
       </CraftyLiveSession>
     </CraftyProvider>
   );

@@ -5,8 +5,10 @@ import { m } from "../../../paraglide/messages";
 import { useBluetooth } from "../../../provider/BluetoothProvider";
 import { LiveSessionProvider } from "../../../provider/LiveSessionProvider";
 import { useVolcano, VolcanoProvider } from "../../../provider/VolcanoProvider";
-import { WorkflowProvider } from "../../../provider/WorkflowProvider";
-import { WorkflowRunnerProvider } from "../../../provider/WorkflowRunnerProvider";
+import {
+  useWorkflowRunner,
+  WorkflowRunnerProvider,
+} from "../../../provider/WorkflowRunnerProvider";
 import { buildRoute } from "../../../routes";
 import { getHeatStatus } from "../../../utils/heatProgress";
 import { ConnectionState } from "../../../utils/uuids";
@@ -44,6 +46,50 @@ const VolcanoLiveSession = (props: { children: JSX.Element }) => {
   );
 };
 
+const VolcanoShell = (props: { children: JSX.Element }) => {
+  const { actions, derived } = useVolcano();
+  const runner = useWorkflowRunner();
+  const switchOff = async () => {
+    runner.cancel();
+    await actions.switchOff();
+  };
+  return (
+    <DeviceShell
+      device={{
+        isRunning:
+          runner.isActive() || derived.isHeating() || derived.isPumpActive(),
+        switchOff,
+      }}
+      tabs={[
+        {
+          href: buildRoute.volcanoRoot(),
+          label: m.nav_control(),
+          icon: Thermometer,
+        },
+        {
+          href: buildRoute.volcanoWorkflows(),
+          label: m.workflow_title(),
+          icon: ListIcon,
+          alsoActiveOn: [buildRoute.path("/device/volcano/workflow/*")],
+        },
+        {
+          href: buildRoute.volcanoHistory(),
+          label: m.nav_history(),
+          icon: History,
+        },
+        {
+          href: buildRoute.volcanoSettings(),
+          label: m.settings_title(),
+          icon: SlidersHorizontal,
+        },
+      ]}
+    >
+      {props.children}
+      <RunningWorkflowBar />
+    </DeviceShell>
+  );
+};
+
 /**
  * Wrapper for all Volcano routes: provides the device store, workflows and
  * the workflow runner, whose status bar stays visible on every Volcano page
@@ -69,41 +115,12 @@ export const WorkflowWrapper = (props: RouteSectionProps) => {
   });
 
   return (
-    <WorkflowProvider>
-      <VolcanoProvider>
-        <WorkflowRunnerProvider>
-          <VolcanoLiveSession>
-            <DeviceShell
-              tabs={[
-                {
-                  href: buildRoute.volcanoRoot(),
-                  label: m.nav_control(),
-                  icon: Thermometer,
-                },
-                {
-                  href: buildRoute.volcanoWorkflows(),
-                  label: m.workflow_title(),
-                  icon: ListIcon,
-                  alsoActiveOn: [buildRoute.path("/device/volcano/workflow/*")],
-                },
-                {
-                  href: buildRoute.volcanoHistory(),
-                  label: m.nav_history(),
-                  icon: History,
-                },
-                {
-                  href: buildRoute.volcanoSettings(),
-                  label: m.settings_title(),
-                  icon: SlidersHorizontal,
-                },
-              ]}
-            >
-              {props.children}
-              <RunningWorkflowBar />
-            </DeviceShell>
-          </VolcanoLiveSession>
-        </WorkflowRunnerProvider>
-      </VolcanoProvider>
-    </WorkflowProvider>
+    <VolcanoProvider>
+      <WorkflowRunnerProvider>
+        <VolcanoLiveSession>
+          <VolcanoShell>{props.children}</VolcanoShell>
+        </VolcanoLiveSession>
+      </WorkflowRunnerProvider>
+    </VolcanoProvider>
   );
 };

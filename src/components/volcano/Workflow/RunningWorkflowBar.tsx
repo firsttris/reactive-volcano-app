@@ -5,7 +5,7 @@ import { useVolcano } from "../../../provider/VolcanoProvider";
 import { useWorkflowRunner } from "../../../provider/WorkflowRunnerProvider";
 import { toDisplayTemperature } from "../../../utils/bluetoothUtils";
 import { formatDuration } from "../../../utils/heatProgress";
-import { Square, Wind } from "../../icons";
+import { Pause, Play, Square, Wind } from "../../icons";
 import { Button } from "../../ui/button";
 
 /** Floating status of the running workflow, above the tab bar */
@@ -23,7 +23,11 @@ export const RunningWorkflowBar = () => {
     return `${toDisplayTemperature(celsius, isCelsius)}°${isCelsius ? "C" : "F"}`;
   };
 
+  const pausedText = () =>
+    runner.wasInterrupted() ? m.workflow_interrupted() : m.workflow_paused();
+
   const phaseText = () => {
+    if (runner.isPaused()) return pausedText();
     const phase = runner.phase();
     if (!phase) return "";
     if (phase.type === "heating") {
@@ -36,6 +40,7 @@ export const RunningWorkflowBar = () => {
   };
 
   const phaseLabel = () => {
+    if (runner.isPaused()) return `, ${pausedText()}`;
     const phase = runner.phase();
     if (!phase) return "";
     if (phase.type === "heating") {
@@ -45,7 +50,7 @@ export const RunningWorkflowBar = () => {
   };
 
   return (
-    <Show when={runner.isRunning()}>
+    <Show when={runner.isActive()}>
       {/* Keeps the end of the page reachable behind the floating bar */}
       <div class="h-24 shrink-0" />
       <div class="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 px-4">
@@ -75,9 +80,34 @@ export const RunningWorkflowBar = () => {
                 </Show>
               </div>
             </div>
-            <Button variant="soft" size="sm" onClick={() => runner.stop()}>
+            <Show
+              when={runner.isPaused()}
+              fallback={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={m.workflow_pause()}
+                  onClick={() => runner.pause()}
+                >
+                  <Pause class="fill-current" />
+                </Button>
+              }
+            >
+              <Button
+                size="icon"
+                aria-label={m.workflow_resume()}
+                onClick={() => runner.resume()}
+              >
+                <Play class="translate-x-px fill-current" />
+              </Button>
+            </Show>
+            <Button
+              variant="soft"
+              size="icon"
+              aria-label={m.common_stop()}
+              onClick={() => runner.stop()}
+            >
               <Square class="fill-current" />
-              {m.common_stop()}
             </Button>
           </div>
           <div
@@ -93,7 +123,10 @@ export const RunningWorkflowBar = () => {
                     "h-1 rounded-full bg-primary/25 transition-colors",
                     index < runner.currentStep() && "bg-primary",
                     index === runner.currentStep() &&
-                      "bg-primary/70 fx:motion-safe:animate-pulse"
+                      cn(
+                        "bg-primary/70",
+                        !runner.isPaused() && "fx:motion-safe:animate-pulse"
+                      )
                   )}
                 />
               )}

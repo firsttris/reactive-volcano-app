@@ -228,5 +228,18 @@
   "crafty_batteryStatus": "Akkustatus {number}",
   "workflow_newName": "Neuer Workflow",
   "workflow_defaultBalloon": "Ballon",
-  "workflow_defaultName": "Workflow {number}"
+  "workflow_defaultName": "Workflow {number}",
+  "device_commandFailed": "Das Gerät hat die Änderung nicht übernommen. Bitte versuche es noch einmal.",
+  "device_switchOffFailed": "Heizung oder Pumpe ließ sich nicht ausschalten. Schalte das Gerät im Zweifel von Hand aus.",
+  "connection_stillRunning": "Heizung, Pumpe oder ein Workflow läuft noch. Wenn du nur trennst, läuft das Gerät weiter, bis es sich selbst abschaltet.",
+  "connection_switchOffAndDisconnect": "Ausschalten und trennen",
+  "connection_onlyDisconnect": "Nur trennen",
+  "workflow_failedHeaterOff": "„{name}“ beendet: Die Heizung wurde ausgeschaltet.",
+  "workflow_failedTarget": "„{name}“ beendet: Die Temperatur wurde in 20 Minuten nicht erreicht.",
+  "workflow_failedDevice": "„{name}“ beendet: Das Gerät hat nicht geantwortet.",
+  "workflow_pumpOverrun": "Die App wurde im Hintergrund ausgebremst, die Pumpe lief {seconds} s länger. Lass die App während eines Workflows sichtbar.",
+  "workflow_pause": "Pausieren",
+  "workflow_resume": "Fortsetzen",
+  "workflow_paused": "Pausiert",
+  "workflow_interrupted": "Pausiert, Verbindung war weg"
 }

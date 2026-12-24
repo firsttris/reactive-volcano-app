@@ -1,6 +1,7 @@
 import { type Accessor, createSignal, onCleanup } from "solid-js";
 import { clamp, Limits } from "../../devices/volcano/protocol";
 import { useVolcano } from "../../provider/VolcanoProvider";
+import { setBackgroundTimeout } from "../../utils/backgroundTimer";
 import type { WorkflowStep } from "../../utils/workflowData";
 
 // The pump always runs for at least this long
@@ -11,10 +12,17 @@ const MAX_HEATING_TIME_MS = 20 * 60_000;
 // Checks in a row with the heater off before the run counts as interrupted;
 // the register may lag behind right after switching it on
 const HEATER_OFF_CHECKS = 3;
+// A pump phase that took this much longer was held up in the background
+const OVERRUN_TOLERANCE_MS = 2_000;
 
 export type WorkflowPhase =
   | { type: "heating"; targetTemp: number }
   | { type: "holding" | "pumping"; endsAt: number };
+
+/** Why a run ended by itself */
+export type WorkflowFailure = "heaterOff" | "targetNotReached" | "device";
+
+type RunStatus = "idle" | "running" | "paused";
 
 class WorkflowCancelledError extends Error {
   constructor() {
@@ -23,24 +31,38 @@ class WorkflowCancelledError extends Error {
 }
 
 /** The heater went off or the target was not reached in time */
-class WorkflowInterruptedError extends Error {}
+class WorkflowInterruptedError extends Error {
+  constructor(readonly reason: WorkflowFailure) {
+    super(`Workflow interrupted: ${reason}`);
+  }
+}
+
+interface SchedulerOptions {
+  /** Start paused at this step, to continue a run the connection cut off */
+  pausedAtStep?: number;
+  onFailed?: (reason: WorkflowFailure) => void;
+  /** Heater or pump could not be switched off */
+  onSwitchOffFailed?: () => void;
+  /** The pump ran longer than planned */
+  onPumpOverrun?: (seconds: number) => void;
+  /** The device went away during a run, at this step */
+  onInterrupted?: (step: number) => void;
+}
 
 export const useWorkflowScheduler = (
-  getWorkflowSteps: Accessor<WorkflowStep[]>
+  getWorkflowSteps: Accessor<WorkflowStep[]>,
+  options: SchedulerOptions = {}
 ) => {
-  const [currentStep, setCurrentStep] = createSignal(0);
-  const [isRunning, setIsRunning] = createSignal(false);
+  // Counted here: the signals only show the state, and a read right after a
+  // write would still see the old value until the next flush
+  let step = options.pausedAtStep ?? 0;
+  let runStatus: RunStatus =
+    options.pausedAtStep === undefined ? "idle" : "paused";
+  const [currentStep, setCurrentStep] = createSignal(step);
+  const [status, setStatus] = createSignal<RunStatus>(runStatus);
   const [phase, setPhase] = createSignal<WorkflowPhase>();
 
   const { state, actions, derived } = useVolcano();
-  const getCurrentTemperature = () => state.currentTemp;
-  const setTargetTemperature = actions.applyTargetTemp;
-  const isPumpActive = derived.isPumpActive;
-  const isHeatingActive = derived.isHeating;
-  const setPumpOn = () => actions.setPump(true);
-  const setPumpOff = () => actions.setPump(false);
-  const setHeatOn = () => actions.setHeater(true);
-  const setHeatOff = () => actions.setHeater(false);
 
   // Each run gets its own id; stopping invalidates the running one
   let runId = 0;
@@ -56,162 +78,177 @@ export const useWorkflowScheduler = (
     if (id !== runId) throw new WorkflowCancelledError();
   };
 
+  const goTo = (nextStatus: RunStatus, nextStep: number) => {
+    runStatus = nextStatus;
+    step = nextStep;
+    setStatus(nextStatus);
+    setCurrentStep(nextStep);
+    if (nextStatus !== "running") setPhase(undefined);
+  };
+
   onCleanup(() => {
     cancelRun();
+    if (runStatus !== "idle") options.onInterrupted?.(step);
   });
 
   const delayFor = (ms: number) =>
     new Promise<void>((resolve, reject) => {
-      const cancel = () => {
-        clearTimeout(timeout);
-        reject(new WorkflowCancelledError());
-      };
-      const timeout = setTimeout(() => {
+      const clear = setBackgroundTimeout(() => {
         pendingCancels.delete(cancel);
         resolve();
       }, ms);
+      const cancel = () => {
+        clear();
+        reject(new WorkflowCancelledError());
+      };
       pendingCancels.add(cancel);
     });
 
   // Waits until the temperature is within ±1 °C of the step's target. Gives
   // up if the heater is switched off (on the device or in the app) or the
   // target is not reached in time, instead of waiting forever.
-  const monitorTemperatureUntilTarget = (targetTemp: number) =>
-    new Promise<void>((resolve, reject) => {
-      const startedAt = Date.now();
-      let heaterOffChecks = 0;
-      const finish = (error?: Error) => {
-        clearInterval(interval);
-        pendingCancels.delete(cancel);
-        if (error) reject(error);
-        else resolve();
-      };
-      const cancel = () => {
-        clearInterval(interval);
-        reject(new WorkflowCancelledError());
-      };
-      const interval = setInterval(() => {
-        const currentTemp = getCurrentTemperature();
-        if (Math.abs(currentTemp - targetTemp) <= 1) {
-          finish();
-          return;
-        }
-        heaterOffChecks = isHeatingActive() ? 0 : heaterOffChecks + 1;
-        if (heaterOffChecks >= HEATER_OFF_CHECKS) {
-          finish(new WorkflowInterruptedError("Heater switched off"));
-        } else if (Date.now() - startedAt > MAX_HEATING_TIME_MS) {
-          finish(new WorkflowInterruptedError("Target not reached in time"));
-        }
-      }, TEMP_CHECK_INTERVAL_MS);
-      pendingCancels.add(cancel);
-    });
+  const waitForTarget = async (targetTemp: number) => {
+    const startedAt = Date.now();
+    let heaterOffChecks = 0;
+    while (true) {
+      await delayFor(TEMP_CHECK_INTERVAL_MS);
+      if (Math.abs(state.currentTemp - targetTemp) <= 1) return;
+      heaterOffChecks = derived.isHeating() ? 0 : heaterOffChecks + 1;
+      if (heaterOffChecks >= HEATER_OFF_CHECKS) {
+        throw new WorkflowInterruptedError("heaterOff");
+      }
+      if (Date.now() - startedAt > MAX_HEATING_TIME_MS) {
+        throw new WorkflowInterruptedError("targetNotReached");
+      }
+    }
+  };
 
-  const executeWorkflowStep = async (step: WorkflowStep, id: number) => {
+  const executeWorkflowStep = async (
+    workflowStep: WorkflowStep,
+    id: number
+  ) => {
     // The device only accepts temperatures within its limits
     const targetTemp = clamp(
-      step.temperature,
+      workflowStep.temperature,
       Limits.MIN_TEMP,
       Limits.MAX_TEMP
     );
     setPhase({ type: "heating", targetTemp });
-    await setTargetTemperature(targetTemp);
+    await actions.applyTargetTemp(targetTemp);
     ensureActive(id);
 
     // Wait a bit before turning on heat
     await delayFor(750);
 
-    if (!isHeatingActive()) {
-      await setHeatOn();
+    if (!derived.isHeating()) {
+      await actions.setHeater(true);
       ensureActive(id);
     }
 
-    // Wait for temperature to be reached
-    await monitorTemperatureUntilTarget(targetTemp);
-    ensureActive(id);
+    await waitForTarget(targetTemp);
 
     // Hold time (wait before activating pump)
-    if (step.holdTimeInSeconds > 0) {
-      setPhase({
-        type: "holding",
-        endsAt: Date.now() + step.holdTimeInSeconds * 1000,
-      });
-      await delayFor(step.holdTimeInSeconds * 1000);
+    if (workflowStep.holdTimeInSeconds > 0) {
+      const holdTimeMs = workflowStep.holdTimeInSeconds * 1000;
+      setPhase({ type: "holding", endsAt: Date.now() + holdTimeMs });
+      await delayFor(holdTimeMs);
     }
 
-    // Activate pump
     const pumpTimeMs = Math.max(
       MIN_PUMP_TIME_MS,
-      step.pumpTimeInSeconds * 1000
+      workflowStep.pumpTimeInSeconds * 1000
     );
-    if (!isPumpActive()) {
-      await setPumpOn();
+    if (!derived.isPumpActive()) {
+      await actions.setPump(true);
       ensureActive(id);
     }
 
     // Wait for pump time, then turn off
-    setPhase({ type: "pumping", endsAt: Date.now() + pumpTimeMs });
+    const pumpEndsAt = Date.now() + pumpTimeMs;
+    setPhase({ type: "pumping", endsAt: pumpEndsAt });
     await delayFor(pumpTimeMs);
+    const overrun = Date.now() - pumpEndsAt;
 
-    if (isPumpActive()) {
-      await setPumpOff();
+    if (derived.isPumpActive()) {
+      await actions.setPump(false);
       ensureActive(id);
+    }
+    if (overrun > OVERRUN_TOLERANCE_MS) {
+      options.onPumpOverrun?.(Math.round(overrun / 1000));
     }
   };
 
-  const runRemainingSteps = async (id: number) => {
-    // Counted here: the signal only shows the step, and a read right after a
-    // write would still see the old value until the next flush
-    let index = 0;
+  const runFrom = async (firstStep: number) => {
+    cancelRun();
+    const id = runId;
+    goTo("running", firstStep);
     try {
-      while (index < getWorkflowSteps().length) {
-        await executeWorkflowStep(getWorkflowSteps()[index], id);
+      while (step < getWorkflowSteps().length) {
+        await executeWorkflowStep(getWorkflowSteps()[step], id);
         ensureActive(id);
-        index++;
-        setCurrentStep(index);
+        goTo("running", step + 1);
       }
       await stopWorkflow();
     } catch (error) {
-      if (error instanceof WorkflowCancelledError) return;
+      if (error instanceof WorkflowCancelledError || id !== runId) return;
       // Interrupted or failed: switch everything off rather than wait
       console.error("Workflow error:", error);
+      options.onFailed?.(
+        error instanceof WorkflowInterruptedError ? error.reason : "device"
+      );
       await stopWorkflow();
     }
   };
 
   const startWorkflow = async () => {
-    const workflowSteps = getWorkflowSteps();
-    if (!workflowSteps || workflowSteps.length === 0) {
-      console.error("No workflow steps defined");
-      return;
-    }
+    if (getWorkflowSteps().length === 0) return;
+    await runFrom(0);
+  };
 
+  /** Interrupts the step at once: the pump goes off, the heater stays on */
+  const pauseWorkflow = async () => {
+    if (runStatus !== "running") return;
     cancelRun();
-    setIsRunning(true);
-    setCurrentStep(0);
+    goTo("paused", step);
+    if (!derived.isPumpActive()) return;
+    try {
+      await actions.setPump(false);
+    } catch (error) {
+      console.error("Switching the pump off failed:", error);
+      options.onSwitchOffFailed?.();
+    }
+  };
 
-    await runRemainingSteps(runId);
+  /** Repeats the interrupted step from its beginning */
+  const resumeWorkflow = async () => {
+    if (runStatus === "paused") await runFrom(step);
+  };
+
+  /** Ends the run, leaving heater and pump as they are */
+  const cancelWorkflow = () => {
+    cancelRun();
+    goTo("idle", 0);
   };
 
   const stopWorkflow = async () => {
-    cancelRun();
-    setIsRunning(false);
-    setCurrentStep(0);
-    setPhase(undefined);
-
-    // Turn off heat and pump
-    if (isHeatingActive()) {
-      await setHeatOff();
-    }
-    if (isPumpActive()) {
-      await setPumpOff();
+    cancelWorkflow();
+    try {
+      await actions.switchOff();
+    } catch (error) {
+      console.error("Switching off failed:", error);
+      options.onSwitchOffFailed?.();
     }
   };
 
   return {
     startWorkflow,
+    pauseWorkflow,
+    resumeWorkflow,
     stopWorkflow,
+    cancelWorkflow,
     currentStep,
-    isRunning,
+    isRunning: () => status() === "running",
+    isPaused: () => status() === "paused",
     phase,
   };
 };

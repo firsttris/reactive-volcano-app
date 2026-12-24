@@ -1,6 +1,7 @@
 import { createStore, onCleanup } from "solid-js";
 import type { AnalysisResult } from "../shared/analysis";
 import { createDebouncedWriter } from "../shared/debouncedWriter";
+import type { StoreCallbacks } from "../shared/storeCallbacks";
 import type { VentyVeazyDriver } from "./driver";
 import {
   type AnalysisResponse,
@@ -59,8 +60,7 @@ export interface VentyVeazyState {
  */
 export const createVentyVeazyStore = (
   driver: VentyVeazyDriver,
-  /** Told when the first reads fail, so the app can report it */
-  onStartFailed?: (error: unknown) => void
+  { onStartFailed, onCommandFailed }: StoreCallbacks = {}
 ) => {
   const [state, setState] = createStore<VentyVeazyState>({
     status: null,
@@ -71,9 +71,19 @@ export const createVentyVeazyStore = (
     findMyDeviceActive: false,
   });
 
+  /**
+   * Reports a change the device did not take over. The status poll brings
+   * back its real state, except for brightness and vibration.
+   */
+  const handleFailure = (error: unknown) => {
+    onCommandFailed?.(error);
+    driver.send(encodeReadBrightnessVibration()).catch(() => {});
+  };
+
   const writer = createDebouncedWriter<DebouncedField>({
     debounceMs: WRITE_DEBOUNCE_MS,
     holdAfterWriteMs: IGNORE_POLL_AFTER_WRITE_MS,
+    onError: handleFailure,
   });
 
   // The analysis answer arrives as a notification
@@ -82,6 +92,7 @@ export const createVentyVeazyStore = (
   const send = (frame: ArrayBuffer) =>
     driver.send(frame).catch((error) => {
       console.error("Venty/Veazy write failed:", error);
+      handleFailure(error);
     });
 
   const handleStatus = (status: StatusResponse) => {
@@ -184,29 +195,34 @@ export const createVentyVeazyStore = (
     setTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
       updateStatus("targetTemp", value);
-      writer.schedule("targetTemp", () => send(encodeTargetTemperature(value)));
+      writer.schedule("targetTemp", () =>
+        driver.send(encodeTargetTemperature(value))
+      );
     },
     /** Boost offset in °C */
     setBoostTemp(offset: number) {
       const value = clamp(offset, Limits.MIN_BOOST, Limits.MAX_BOOST);
       updateStatus("boostTemp", value);
-      writer.schedule("boostTemp", () => send(encodeBoostTemperature(value)));
+      writer.schedule("boostTemp", () =>
+        driver.send(encodeBoostTemperature(value))
+      );
     },
     /** Superboost offset in °C */
     setSuperBoostTemp(offset: number) {
       const value = clamp(offset, Limits.MIN_BOOST, Limits.MAX_BOOST);
       updateStatus("superBoostTemp", value);
       writer.schedule("superBoostTemp", () =>
-        send(encodeSuperBoostTemperature(value))
+        driver.send(encodeSuperBoostTemperature(value))
       );
     },
     setHeaterMode(mode: number) {
       updateStatus("heaterMode", mode);
       return send(encodeHeaterMode(mode));
     },
-    toggleHeater() {
-      const isOn = (state.status?.heaterMode ?? HeaterMode.OFF) > 0;
-      return actions.setHeaterMode(isOn ? HeaterMode.OFF : HeaterMode.NORMAL);
+    /** Switches the heater off; rejects if it may still be on */
+    async switchOff() {
+      await driver.send(encodeHeaterMode(HeaterMode.OFF));
+      updateStatus("heaterMode", HeaterMode.OFF);
     },
     setIsCelsius(isCelsius: boolean) {
       updateStatus("isCelsius", isCelsius);

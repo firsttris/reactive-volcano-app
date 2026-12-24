@@ -5,6 +5,7 @@ import { DarkModeProvider } from "./provider/DarkModeProvider";
 import { EffectsProvider } from "./provider/EffectsProvider";
 import { HistoryProvider } from "./provider/HistoryProvider";
 import { ToastProvider } from "./provider/ToastProvider";
+import { WorkflowProvider } from "./provider/WorkflowProvider";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./css/main.css";
@@ -25,7 +26,9 @@ const dispose = render(
         <ToastProvider>
           <BluetoothProvider>
             <HistoryProvider>
-              <Routes />
+              <WorkflowProvider>
+                <Routes />
+              </WorkflowProvider>
               <UpdatePrompt />
             </HistoryProvider>
           </BluetoothProvider>

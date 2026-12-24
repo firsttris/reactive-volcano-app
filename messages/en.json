@@ -228,5 +228,18 @@
   "crafty_batteryStatus": "Battery status {number}",
   "workflow_newName": "New workflow",
   "workflow_defaultBalloon": "Balloon",
-  "workflow_defaultName": "Workflow {number}"
+  "workflow_defaultName": "Workflow {number}",
+  "device_commandFailed": "The device did not take over the change. Please try again.",
+  "device_switchOffFailed": "Heater or pump could not be switched off. If in doubt, switch the device off by hand.",
+  "connection_stillRunning": "The heater, pump or a workflow is still running. After a mere disconnect the device keeps running until it switches itself off.",
+  "connection_switchOffAndDisconnect": "Switch off and disconnect",
+  "connection_onlyDisconnect": "Disconnect only",
+  "workflow_failedHeaterOff": "“{name}” stopped: the heater was switched off.",
+  "workflow_failedTarget": "“{name}” stopped: the temperature was not reached within 20 minutes.",
+  "workflow_failedDevice": "“{name}” stopped: the device did not respond.",
+  "workflow_pumpOverrun": "The app was held up in the background, so the pump ran {seconds} s longer. Keep the app visible during a workflow.",
+  "workflow_pause": "Pause",
+  "workflow_resume": "Resume",
+  "workflow_paused": "Paused",
+  "workflow_interrupted": "Paused, connection was lost"
 }

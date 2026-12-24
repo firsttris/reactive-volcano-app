@@ -56,7 +56,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
   const showToast = useToast();
 
   const workflowSteps = () => props.workflow.workflowSteps;
-  const schedulerIsRunning = () => runner.isRunningWorkflow(props.workflow.id);
+  const isActive = () => runner.isActiveWorkflow(props.workflow.id);
   const currentStep = runner.currentStep;
   const hiddenSteps = () => workflowSteps().length - VISIBLE_STEPS;
 
@@ -72,7 +72,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
 
   const handleDelete = async () => {
     const name = props.workflow.name;
-    if (schedulerIsRunning()) await runner.stop();
+    if (isActive()) await runner.stop();
     const undo = deleteWorkflowFromList(props.workflow.id);
     if (!undo) return;
     showToast({
@@ -124,7 +124,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
     <Card
       class={cn(
         "flex flex-col gap-3 p-4 transition-colors",
-        schedulerIsRunning() && "border-primary/50 bg-primary-soft"
+        isActive() && "border-primary/50 bg-primary-soft"
       )}
     >
       <div class="flex items-center gap-2">
@@ -137,7 +137,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
               </div>
               <div class="text-muted-foreground text-xs">
                 {m.workflow_stepCount({ count: workflowSteps().length })}
-                <Show when={schedulerIsRunning()}>
+                <Show when={isActive()}>
                   {" · "}
                   <span class="font-medium text-primary">
                     {m.workflow_stepOf({
@@ -223,7 +223,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
             </DropdownMenuContent>
           </DropdownMenu>
           <Show
-            when={!schedulerIsRunning()}
+            when={!isActive()}
             fallback={
               <Button
                 variant="destructive"
@@ -249,7 +249,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
       </div>
 
       <Show
-        when={schedulerIsRunning()}
+        when={isActive()}
         fallback={
           <div class="flex flex-wrap gap-1.5">
             <For each={workflowSteps().slice(0, VISIBLE_STEPS)}>
