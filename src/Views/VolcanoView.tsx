@@ -4,7 +4,7 @@ import { HeatAndPump } from "../components/volcano/HeatAndPump";
 import { ShutdownTime } from "../components/volcano/ShutdownTime";
 import { Temperature } from "../components/volcano/Temperature";
 import { useVolcano } from "../provider/VolcanoProvider";
-import { convertCelsiusToFahrenheit } from "../utils/bluetoothUtils";
+import { toDisplayTemperature } from "../utils/bluetoothUtils";
 
 export const VolcanoView: Component = () => {
   const { state, derived } = useVolcano();
@@ -17,7 +17,7 @@ export const VolcanoView: Component = () => {
         target={state.targetTemp}
         unit={derived.isCelsius() ? "C" : "F"}
         toDisplay={(celsius) =>
-          derived.isCelsius() ? celsius : convertCelsiusToFahrenheit(celsius)
+          toDisplayTemperature(celsius, derived.isCelsius())
         }
       />
     </>

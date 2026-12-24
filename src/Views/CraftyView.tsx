@@ -38,7 +38,7 @@ export const CraftyView: Component = () => {
           <span class="flex flex-1 flex-col gap-0.5">
             <span class="font-medium text-sm">{m.settings_findMyDevice()}</span>
             <Show when={derived.isFindMyActive()}>
-              <span class="text-primary text-xs">
+              <span class="text-primary-text text-xs">
                 {m.settings_findMyDeviceRunning()}
               </span>
             </Show>

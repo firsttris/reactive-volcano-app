@@ -11,7 +11,7 @@ import {
 import { deviceLabel } from "../components/AppHeader";
 import { useWakeLock } from "../hooks/utils/useWakeLock";
 import { m } from "../paraglide/messages";
-import { convertCelsiusToFahrenheit } from "../utils/bluetoothUtils";
+import { formatTemperature } from "../utils/bluetoothUtils";
 import type { TemperatureSample } from "../utils/heatProgress";
 import { alertTargetReached } from "../utils/notify";
 import {
@@ -75,15 +75,12 @@ export const LiveSessionProvider = (props: {
       (previous.current === undefined || previous.current < previous.target);
     previous = reading;
     if (!wasHeatingUp || !reading.heating || !reading.reached) return;
-    const target = isCelsius()
-      ? reading.target
-      : convertCelsiusToFahrenheit(reading.target);
     navigator.vibrate?.(200);
     alertTargetReached(
       m.heat_reached(),
       m.notify_reachedBody({
         device,
-        temperature: `${target} °${isCelsius() ? "C" : "F"}`,
+        temperature: formatTemperature(reading.target, isCelsius()),
       })
     );
   };
@@ -167,9 +164,6 @@ export const useLiveSamples = () => {
 /** Formats a temperature in °C in the unit the connected device shows */
 export const useTemperatureFormat = () => {
   const context = useContext(LiveSessionContext);
-  return (celsius: number) => {
-    const isCelsius = context?.isCelsius() ?? true;
-    const value = isCelsius ? celsius : convertCelsiusToFahrenheit(celsius);
-    return `${value} °${isCelsius ? "C" : "F"}`;
-  };
+  return (celsius: number) =>
+    formatTemperature(celsius, context?.isCelsius() ?? true);
 };

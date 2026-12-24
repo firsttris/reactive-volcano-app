@@ -33,7 +33,7 @@
   "connection_notConnected": "Device not connected",
   "connection_connecting": "Connecting to device...",
   "connect_title": "Connect Your Device",
-  "connect_intro": "This app supports Volcano Hybrid, Veazy, and Venty devices. Click the button below to connect via Bluetooth.",
+  "connect_intro": "This app controls the Volcano Hybrid, Venty, Veazy and Crafty. Tap the button below to connect your device via Bluetooth.",
   "connect_button": "Connect Device",
   "temperature_target": "Target Temperature",
   "temperature_effective": "Effective",
@@ -241,5 +241,7 @@
   "workflow_pause": "Pause",
   "workflow_resume": "Resume",
   "workflow_paused": "Paused",
-  "workflow_interrupted": "Paused, connection was lost"
+  "workflow_interrupted": "Paused, connection was lost",
+  "temperature_editPresets": "Change presets",
+  "temperature_editPresetsHint": "Tap the preset that should become {temperature}."
 }

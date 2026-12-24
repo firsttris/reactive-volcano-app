@@ -6,9 +6,11 @@ import {
 } from "../../devices/ventyVeazy/protocol";
 import { m } from "../../paraglide/messages";
 import { useVentyVeazy } from "../../provider/VentyVeazyProvider";
+import { stepTemperature } from "../../utils/bluetoothUtils";
 import { OffsetStepper, TargetStepper } from "../TemperatureControls";
 import { TemperatureDisplay } from "../TemperatureDisplay";
 import { TemperatureGauge } from "../TemperatureGauge";
+import { TemperaturePresets } from "../TemperaturePresets";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 
 export const Temperature = () => {
@@ -31,10 +33,13 @@ export const Temperature = () => {
     return status.targetTemp;
   };
 
-  // All adjustments are in °C; the store clamps to the device limits
+  // The store clamps to the device limits. Boost offsets are whole °C on the
+  // device, so only the base temperature moves in single °F
   const adjustTemperature = (change: number) => {
     if (!state.status) return;
-    actions.setTargetTemp(state.status.targetTemp + change);
+    actions.setTargetTemp(
+      stepTemperature(state.status.targetTemp, change, isCelsius())
+    );
   };
 
   const adjustBoostTemp = (change: number) => {
@@ -116,7 +121,7 @@ export const Temperature = () => {
               >
                 <span class="text-[13px] leading-none">{mode().label}</span>
                 <Show when={mode().detail}>
-                  <span class="font-mono font-normal text-[11px] leading-none opacity-80">
+                  <span class="font-mono font-normal text-[11px] leading-none">
                     {mode().detail}
                   </span>
                 </Show>
@@ -133,6 +138,13 @@ export const Temperature = () => {
       >
         <TemperatureDisplay value={display.targetTemp()} unit={unit()} />
       </TargetStepper>
+
+      <TemperaturePresets
+        family="ventyVeazy"
+        target={state.status?.targetTemp ?? 0}
+        isCelsius={isCelsius()}
+        onSelect={actions.setTargetTemp}
+      />
 
       <div class="grid grid-cols-2 gap-3">
         <OffsetStepper

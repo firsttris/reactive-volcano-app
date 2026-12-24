@@ -8,6 +8,7 @@ import {
   convertToUInt32BLE,
   formatTemperature,
   fromDisplayTemperature,
+  stepTemperature,
   toDisplayTemperature,
 } from "./bluetoothUtils";
 
@@ -259,5 +260,16 @@ describe("bluetoothUtils", () => {
         expect(converted).toBe(value);
       });
     });
+  });
+});
+
+describe("stepTemperature", () => {
+  it("moves by one degree of the unit on the device", () => {
+    expect(stepTemperature(185, 1, true)).toBe(186);
+    let celsius = 185;
+    for (let fahrenheit = 366; fahrenheit <= 446; fahrenheit++) {
+      celsius = stepTemperature(celsius, 1, false);
+      expect(toDisplayTemperature(celsius, false)).toBe(fahrenheit);
+    }
   });
 });

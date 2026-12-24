@@ -19,7 +19,7 @@ import {
   encodeUint16,
   parseCurrentTemperature,
   parseShortText,
-  parseTemperature,
+  parseTargetTemperature,
   parseText,
   parseUint16,
   Register2Bit,
@@ -67,7 +67,7 @@ interface Characteristics {
 }
 
 const readers: Partial<Record<keyof Characteristics, Reader<VolcanoValues>>> = {
-  targetTemp: (v) => ({ targetTemp: parseTemperature(v) }),
+  targetTemp: (v) => ({ targetTemp: parseTargetTemperature(v) }),
   currentTemp: (v) => {
     const currentTemp = parseCurrentTemperature(v);
     return currentTemp === null ? {} : { currentTemp };

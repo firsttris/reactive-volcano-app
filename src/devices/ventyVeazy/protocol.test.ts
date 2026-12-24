@@ -242,6 +242,10 @@ describe("Venty/Veazy protocol", () => {
     });
 
     it("clamps the target temperature to 40-210 °C", () => {
+      // 366 °F
+      expect(bytes(encodeTargetTemperature(185.6)).slice(4, 6)).toEqual([
+        0x40, 0x07,
+      ]);
       expect(bytes(encodeTargetTemperature(230))).toEqual(
         bytes(encodeTargetTemperature(210))
       );

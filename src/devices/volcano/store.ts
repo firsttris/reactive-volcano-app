@@ -110,9 +110,8 @@ export const createVolcanoStore = (
     /** Target temperature in °C, written immediately (for workflows) */
     async applyTargetTemp(celsius: number) {
       const value = clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP);
-      // Workflow steps can hold 0.1 °C; the device reports whole degrees
       setState((draft) => {
-        draft.targetTemp = Math.round(value);
+        draft.targetTemp = value;
       });
       await driver.setTargetTemperature(value);
     },

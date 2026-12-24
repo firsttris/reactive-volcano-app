@@ -22,7 +22,7 @@ const buttonVariants = cva(
         soft: "border border-primary/40 bg-primary-soft text-foreground hover:bg-primary/20",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-text underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 rounded-xl px-4 [&_svg]:size-4",

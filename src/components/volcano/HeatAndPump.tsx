@@ -1,6 +1,6 @@
 import { m } from "../../paraglide/messages";
 import { useVolcano } from "../../provider/VolcanoProvider";
-import { convertCelsiusToFahrenheit } from "../../utils/bluetoothUtils";
+import { formatTemperature } from "../../utils/bluetoothUtils";
 import { Flame, Wind } from "../icons";
 import { ToggleTile } from "../TemperatureControls";
 
@@ -8,9 +8,7 @@ export const HeatAndPump = () => {
   const { state, actions, derived } = useVolcano();
 
   const targetLabel = () =>
-    derived.isCelsius()
-      ? `${state.targetTemp} °C`
-      : `${convertCelsiusToFahrenheit(state.targetTemp)} °F`;
+    formatTemperature(state.targetTemp, derived.isCelsius());
 
   return (
     <div class="grid grid-cols-2 gap-3">

@@ -31,7 +31,7 @@ const FindMyDeviceBanner: Component = () => {
   const { actions } = useVentyVeazy();
   return (
     <Card class="flex flex-col items-center gap-5 px-6 py-10 text-center">
-      <span class="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+      <span class="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-text">
         <MapPin class="size-7" />
       </span>
       <h2 class="font-semibold text-lg">{m.device_findMyDeviceEnabled()}</h2>

@@ -85,7 +85,7 @@ export const WorkflowList = () => {
             {(workflowItem, index) => (
               <li>
                 <Card class="flex items-center gap-3 p-3.5">
-                  <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary text-sm tabular-nums">
+                  <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary-text text-sm tabular-nums">
                     {index() + 1}
                   </span>
                   <div class="grid flex-1 grid-cols-3 gap-2">

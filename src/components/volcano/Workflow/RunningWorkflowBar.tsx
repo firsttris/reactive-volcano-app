@@ -74,7 +74,10 @@ export const RunningWorkflowBar = () => {
                 </span>
                 <Show when={phaseText()}>
                   {" · "}
-                  <span class="font-medium text-primary" aria-hidden="true">
+                  <span
+                    class="font-medium text-primary-text"
+                    aria-hidden="true"
+                  >
                     {phaseText()}
                   </span>
                 </Show>

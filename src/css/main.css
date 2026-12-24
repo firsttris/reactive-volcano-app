@@ -18,6 +18,8 @@
   --popover-foreground: #09090b;
   --primary: #ea580c;
   --primary-foreground: #0a0a0a;
+  /* Orange as text needs to be darker for 4.5:1 on white */
+  --primary-text: #b93a0a;
   --primary-soft: rgb(234 88 12 / 0.1);
   --secondary: #f4f4f5;
   --secondary-foreground: #09090b;
@@ -46,6 +48,7 @@
   --popover-foreground: #fafafa;
   --primary: #f97316;
   --primary-foreground: #0a0a0a;
+  --primary-text: #f97316;
   --primary-soft: rgb(249 115 22 / 0.14);
   --secondary: #1c1c1f;
   --secondary-foreground: #fafafa;
@@ -74,6 +77,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-primary-soft: var(--primary-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

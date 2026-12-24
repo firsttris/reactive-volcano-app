@@ -12,6 +12,7 @@ import {
 } from "../TemperatureControls";
 import { TemperatureDisplay } from "../TemperatureDisplay";
 import { TemperatureGauge } from "../TemperatureGauge";
+import { TemperaturePresets } from "../TemperaturePresets";
 import { Alert, AlertDescription } from "../ui/alert";
 
 export const Temperature = () => {
@@ -49,6 +50,13 @@ export const Temperature = () => {
       >
         <TemperatureDisplay value={state.targetTemp} unit="C" />
       </TargetStepper>
+
+      <TemperaturePresets
+        family="crafty"
+        target={state.targetTemp}
+        isCelsius
+        onSelect={actions.setTargetTemp}
+      />
 
       <div class="grid grid-cols-2 gap-3">
         <Show

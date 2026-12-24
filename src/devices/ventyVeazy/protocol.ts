@@ -183,9 +183,12 @@ const baseTemperature = (
   model: VentyVeazyModel
 ) => {
   if (model !== "VEAZY") return reportedTarget;
-  if (heaterMode === HeaterMode.BOOST) return reportedTarget - boostTemp;
+  // Rounded, as 190.6 - 10 is 180.59999… in floating point
+  const withoutOffset = (offset: number) =>
+    Math.round((reportedTarget - offset) * 10) / 10;
+  if (heaterMode === HeaterMode.BOOST) return withoutOffset(boostTemp);
   if (heaterMode === HeaterMode.SUPERBOOST) {
-    return reportedTarget - superBoostTemp;
+    return withoutOffset(superBoostTemp);
   }
   return reportedTarget;
 };
@@ -197,7 +200,8 @@ export const parseStatus = (
   if (value.byteLength < 15) return null;
   const settings = value.getUint8(14);
   const boostVisualizationBit = !!(settings & SettingsBit.BOOST_VISUALIZATION);
-  const reportedTarget = Math.round(value.getUint16(4, true) / 10);
+  // Keeps the 0.1 °C, as a target set in °F is rarely a whole °C
+  const reportedTarget = value.getUint16(4, true) / 10;
   const boostTemp = value.getUint8(6);
   const superBoostTemp = value.getUint8(7);
   const heaterMode = value.getUint8(11);
@@ -346,8 +350,9 @@ export const encodeReadBrightnessVibration = () =>
   frame({ 0: Command.BRIGHTNESS_VIBRATION }, BRIGHTNESS_VIBRATION_FRAME_SIZE);
 
 export const encodeTargetTemperature = (celsius: number) => {
-  const value =
-    clamp(Math.round(celsius), Limits.MIN_TEMP, Limits.MAX_TEMP) * 10;
+  const value = Math.round(
+    clamp(celsius, Limits.MIN_TEMP, Limits.MAX_TEMP) * 10
+  );
   return frame({
     0: Command.STATUS,
     1: StatusWriteMask.TARGET_TEMPERATURE,
@@ -444,7 +449,7 @@ export const encodeFindMyDevice = () =>
 
 /** Display helpers: the device always works in °C internally */
 export const toDisplayTemperature = (celsius: number, isCelsius: boolean) =>
-  isCelsius ? celsius : Math.round(celsius * 1.8 + 32);
+  Math.round(isCelsius ? celsius : celsius * 1.8 + 32);
 
 /** Boost offsets in °F are shown as a temperature difference (×1.8) */
 export const toDisplayOffset = (celsius: number, isCelsius: boolean) =>

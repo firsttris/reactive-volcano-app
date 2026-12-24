@@ -154,7 +154,7 @@ export const AppHeader = (props: AppHeaderProps) => {
 
   return (
     <header class="flex items-center gap-3 pt-[max(1.125rem,env(safe-area-inset-top))] pb-3">
-      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-text max-[359px]:hidden [&_svg]:size-5">
         <Switch fallback={<BluetoothOff class="text-muted-foreground" />}>
           <Match when={isConnecting()}>
             <LoaderCircle class="animate-spin" />

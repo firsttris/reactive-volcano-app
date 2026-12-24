@@ -14,7 +14,7 @@ const alertVariants = cva(
       variant: {
         default: "bg-card text-card-foreground [&>svg]:text-muted-foreground",
         accent:
-          "border-primary/40 bg-primary-soft text-foreground [&>svg]:text-primary",
+          "border-primary/40 bg-primary-soft text-foreground [&>svg]:text-primary-text",
         destructive:
           "border-destructive/40 bg-destructive/10 text-foreground [&>svg]:text-destructive",
       },

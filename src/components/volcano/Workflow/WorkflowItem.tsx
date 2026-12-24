@@ -139,7 +139,7 @@ export const WorkflowItem: Component<WorkflowItemProps> = (props) => {
                 {m.workflow_stepCount({ count: workflowSteps().length })}
                 <Show when={isActive()}>
                   {" · "}
-                  <span class="font-medium text-primary">
+                  <span class="font-medium text-primary-text">
                     {m.workflow_stepOf({
                       current: currentStep() + 1,
                       total: workflowSteps().length,

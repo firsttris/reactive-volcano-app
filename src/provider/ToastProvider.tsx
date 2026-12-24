@@ -67,7 +67,7 @@ export const ToastProvider = (props: { children: JSX.Element }) => {
             <Show when={current().actionLabel}>
               <button
                 type="button"
-                class="h-8 shrink-0 rounded-lg px-3 font-semibold text-primary transition-colors hover:bg-primary-soft"
+                class="h-8 shrink-0 rounded-lg px-3 font-semibold text-primary-text transition-colors hover:bg-primary-soft"
                 onClick={runAction}
               >
                 {current().actionLabel}

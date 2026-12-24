@@ -23,7 +23,7 @@ const NavTabLink = (props: { tab: NavTab }) => {
       href={props.tab.href}
       class={cn(
         "flex flex-col items-center gap-1 rounded-xl py-1.5 font-medium text-[11px] text-muted-foreground transition-colors hover:text-foreground",
-        isActive() && "font-semibold text-primary hover:text-primary"
+        isActive() && "font-semibold text-primary-text hover:text-primary-text"
       )}
     >
       <props.tab.icon class="size-[22px]" />
