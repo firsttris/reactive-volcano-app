@@ -98,18 +98,15 @@ export const decodeWorkflow = (code: string): SharedWorkflow | null => {
   }
 };
 
-/** A workflow from an exported file, or null if it is invalid */
+/**
+ * A workflow from an exported file, or null if it is invalid. Files hold what
+ * the editor made, which has no limit on the steps.
+ */
 export const parseWorkflowFile = (data: unknown): SharedWorkflow | null => {
   if (typeof data !== "object" || data === null) return null;
   const { name, workflowSteps } = data as Record<string, unknown>;
   const validName = toValidName(name);
-  if (
-    !validName ||
-    !Array.isArray(workflowSteps) ||
-    workflowSteps.length > MAX_STEPS
-  ) {
-    return null;
-  }
+  if (!validName || !Array.isArray(workflowSteps)) return null;
   const steps: SharedStep[] = [];
   for (const step of workflowSteps) {
     if (typeof step !== "object" || step === null) return null;
