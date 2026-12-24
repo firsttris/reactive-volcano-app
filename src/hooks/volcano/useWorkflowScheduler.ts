@@ -202,6 +202,14 @@ export const useWorkflowScheduler = (
 
   const startWorkflow = async () => {
     if (getWorkflowSteps().length === 0) return;
+    if (runStatus === "running") {
+      // The pump of the replaced run must not stay on while heating up
+      const pausing = pauseWorkflow();
+      const id = runId;
+      await pausing;
+      // Stopped or started again meanwhile
+      if (id !== runId) return;
+    }
     await runFrom(0);
   };
 
