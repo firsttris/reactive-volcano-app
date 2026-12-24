@@ -1,7 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { Match, Show, Switch } from "solid-js";
+import type { DeviceInfo } from "../bluetooth/openDevice";
 import { m } from "../paraglide/messages";
-import { type DeviceInfo, useBluetooth } from "../provider/BluetoothProvider";
+import { useBluetooth } from "../provider/BluetoothProvider";
 import { useDarkMode } from "../provider/DarkModeProvider";
 import { ConnectionState, DeviceType } from "../utils/uuids";
 import {
