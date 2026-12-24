@@ -3,6 +3,7 @@ import type { MockBluetooth } from "./helpers/bluetooth-mock";
 import { expect, test } from "./helpers/fixtures";
 
 const HEATER_OFF = "10110010";
+const PUMP_ON = "10110013";
 const PUMP_OFF = "10110014";
 
 type WithMock = { bluetooth: MockBluetooth };
@@ -209,4 +210,23 @@ test("Einstellungen - sollte einen fehlgeschlagenen Schalter zurückstellen", as
   await failWrites(page, []);
   await vibration.press("Space");
   await expect(vibration).not.toBeChecked();
+});
+
+test("Meldungen - sollte stehen lassen, dass sich die Heizung nicht ausschalten lässt", async ({
+  page,
+  bluetoothDevice,
+}) => {
+  await bluetoothDevice("VOLCANO");
+  await connect(page);
+  await openWorkflows(page);
+  await failWrites(page, [PUMP_ON, HEATER_OFF]);
+  // Pumping fails, which ends the run; then the heater does not go off
+  await page
+    .getByRole("button", { name: "Start", exact: true })
+    .first()
+    .click();
+  const message = page.getByText(/could not be switched off/);
+  await expect(message).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(6_000);
+  await expect(message).toBeVisible();
 });
