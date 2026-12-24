@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { replacePreset, toPresets } from "./presets";
+import { DEFAULT_PRESETS, replacePreset, toPresets } from "./presets";
 
 describe("replacePreset", () => {
   it("replaces one preset and keeps the order", () => {
@@ -20,4 +20,9 @@ it("takes only usable stored presets", () => {
   expect(toPresets([170, 180])).toBeUndefined();
   expect(toPresets([170, 180, 190, 900])).toBeUndefined();
   expect(toPresets("170")).toBeUndefined();
+});
+
+it("does not take a temperature no device can reach", () => {
+  // The target reads 0 until the device sent its first values
+  expect(replacePreset(DEFAULT_PRESETS, 1, 0)).toEqual(DEFAULT_PRESETS);
 });
