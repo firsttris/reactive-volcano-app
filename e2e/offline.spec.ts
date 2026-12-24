@@ -179,3 +179,20 @@ test("Workflow - sollte beim Zurückholen eines Schritts andere Änderungen beha
   await expect(steps.nth(0).getByText("182 °C").first()).toBeVisible();
   await expect(steps.nth(1).getByText("193 °C").first()).toBeVisible();
 });
+
+test("Demo - sollte die Einheit des letzten Geräts nicht überschreiben", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("lastTemperatureUnit", "F"));
+  await page
+    .getByRole("group", { name: "Demo" })
+    .getByRole("button", { name: "Crafty" })
+    .click();
+  await expect(page.getByText("Demo, no real device")).toBeVisible();
+  await expect(page.getByRole("progressbar")).toContainText("24");
+  await page.waitForTimeout(500);
+  await page.goto("/offline/workflows");
+  await page.getByText("With pauses", { exact: true }).click();
+  await expect(page.getByText("360 °F")).toBeVisible();
+});
