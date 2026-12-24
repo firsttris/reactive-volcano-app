@@ -133,7 +133,7 @@ export const LiveSessionProvider = (props: {
   createEffect(
     () => (props.reading().ready ? isCelsius() : undefined),
     (celsius) => {
-      if (celsius !== undefined) storeLastUnit(celsius);
+      if (celsius !== undefined && !demo) storeLastUnit(celsius);
     }
   );
 
