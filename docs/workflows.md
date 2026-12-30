@@ -52,7 +52,7 @@ the app tells you when the pump ran longer than planned.
 
 ```mermaid
 stateDiagram-v2
-  direction LR
+  direction TB
   [*] --> Heating: set target, heater on
   Heating --> Holding: within ±1 °C
   Holding --> Pumping: hold time over

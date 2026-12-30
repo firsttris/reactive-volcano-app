@@ -13,3 +13,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* On the other pages a phone screenshot would fill the column and push the text far down */
+.sl-markdown-content img[src*="screenshot-"]:not(.showcase-phone img) {
+  max-width: min(20rem, 100%);
+  height: auto;
+}
