@@ -1,3 +1,8 @@
+---
+description: >-
+  Heat, hold and pump as one automatic sequence on the Volcano Hybrid: run, edit, import and export workflows.
+---
+
 # Workflows
 
 Workflows automate a session on the desktop device (Volcano Hybrid): a list of steps, each one

@@ -1,3 +1,8 @@
+---
+description: >-
+  What to do when Web Bluetooth is missing, the device is not found or the connection drops, and common questions.
+---
+
 # Troubleshooting & FAQ
 
 ## Contents

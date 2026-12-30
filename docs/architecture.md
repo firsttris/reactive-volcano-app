@@ -1,3 +1,8 @@
+---
+description: >-
+  How the app is built: layers, Bluetooth queue, device modules, routing, workflows, UI, translations and PWA.
+---
+
 # Architecture
 
 The app is a client-only single-page application. Everything, including the Bluetooth protocol, runs in

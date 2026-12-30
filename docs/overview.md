@@ -1,3 +1,8 @@
+---
+description: >-
+  All pages of the Reactive Volcano App documentation: use the app, host it yourself and read how it works inside.
+---
+
 # Documentation
 
 Everything about the Reactive Volcano App in detail: how to use it, how to host it, and how it works

@@ -1,3 +1,8 @@
+---
+description: >-
+  Set up, build and extend the Reactive Volcano App: scripts, structure, conventions, translations and screenshots.
+---
+
 # Development
 
 Everything you need to work on the app: setup, scripts, project layout, conventions, translations,
@@ -64,13 +69,13 @@ secure context, so Web Bluetooth works there. For another device on your network
 
 Before a pull request: `bun run typecheck && bun run lint && bun run test && bun run test:e2e`.
 
-The documentation website ([Zensical](https://zensical.org), the successor of MkDocs Material, reading
-`mkdocs.yml`) is built with Python:
+The documentation website is built from `docs/` in `website/`
+([@speicherstadt/docs](https://github.com/Speicherstadt/bausteine/tree/main/packages/docs), Astro Starlight):
 
 ```bash
-pip install -r requirements-docs.txt   # Zensical and the Markdown extension in scripts/docs-*
-zensical serve                         # http://127.0.0.1:8000/ with live reload
-zensical build --strict                # what CI runs: fails on a broken link or anchor
+cd website && bun install
+bun run dev                             # preview with live reload
+bun run build && bun run check:dist     # what CI runs: fails on a broken link or anchor
 ```
 
 ## Project structure
@@ -103,10 +108,11 @@ messages/en.json, de.json   translations
 project.inlang/             Paraglide project settings
 tests/                      cross-cutting tests (translations)
 e2e/                        Playwright tests and the Web Bluetooth mock
-scripts/                    screenshot renderer, Markdown extensions of the documentation (docs-*)
+scripts/                    screenshot, icon and social preview renderers, Solid 2.0 check
 public/                     icons and static files
 docs/                       this documentation and its images
-  assets/                   theme of the documentation website (mkdocs.yml)
+  assets/                   logo of the documentation website
+website/                    the documentation website, built from docs/
 ```
 
 The layering behind `devices/` is explained in [Architecture](architecture.md#layers).

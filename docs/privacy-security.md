@@ -1,3 +1,8 @@
+---
+description: >-
+  What the app stores, what leaves your device, Bluetooth permissions, HTTPS and how to report a vulnerability.
+---
+
 # Privacy & security
 
 The short version: the app has no server. It runs in your browser, talks to your device over Bluetooth

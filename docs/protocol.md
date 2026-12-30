@@ -1,3 +1,8 @@
+---
+description: >-
+  Bluetooth services, characteristics, bit fields and frames of the Volcano Hybrid, Venty, Veazy and Crafty.
+---
+
 # Bluetooth protocol
 
 How the app talks to each device family over Bluetooth Low Energy (GATT). This is **not official

@@ -1,3 +1,8 @@
+---
+description: >-
+  Which browser you need, how to connect your Volcano Hybrid, Venty, Veazy or Crafty and how to install the app.
+---
+
 # Getting started
 
 This page takes you from zero to a connected device: which browser to use, the one-time setup on

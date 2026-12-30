@@ -1,3 +1,8 @@
+---
+description: >-
+  Run the Reactive Volcano App yourself with Docker, Podman or any static web server, with HTTPS for Web Bluetooth.
+---
+
 # Self-hosting
 
 The app is a static single-page application: HTML, JavaScript, CSS and a service worker. There is no

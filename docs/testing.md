@@ -1,3 +1,8 @@
+---
+description: >-
+  Unit tests, end-to-end tests with a simulated Bluetooth stack, static checks, CI and the real-device checklist.
+---
+
 # Testing
 
 Three levels, all runnable without a device: unit tests for the protocol and logic, end-to-end tests of
@@ -124,7 +129,7 @@ flowchart LR
   C["Lint, unit tests, build<br/>biome ci · bun run test · bun run build"] --> D["Deploy<br/>GitHub Pages"]
   V["Playwright version<br/>from bun.lock"] --> E["E2E tests<br/>Playwright container"]
   E --> D
-  M["Docs<br/>zensical build --strict"] --> D
+  M["Docs<br/>bun run build · check:dist"] --> D
   K["Docker build<br/>pull requests only"]
 ```
 
@@ -133,10 +138,9 @@ flowchart LR
 - **E2E tests** run in the official Playwright container. Its tag is read from `bun.lock`, so
   updating `@playwright/test` never leaves the container behind. Failures show up as annotations; the
   HTML report is attached to failed runs.
-- **Docs** tests the Markdown extension in `scripts/docs-last-updated` and builds the website from `docs/` with
-  Zensical (`mkdocs.yml`). `--strict` fails on a broken link or anchor, including links between the pages,
-  so a pull request catches them before they are published. Afterwards it checks the last updated date,
-  that no page links out of `docs/` with `../`, the callouts and that no page loads Google Fonts.
+- **Docs** builds the website in `website/` from `docs/`, type-checks it and checks the built pages
+  (`bun run check:dist`): broken links and anchors, the date under every page, Markdown left as text and
+  foreign fonts. A pull request catches them before they are published.
 - **Docker build** (pull requests only) builds the image without pushing it, so a broken `Dockerfile`
   shows up before a release. It shares the registry build cache with the release's amd64 build, so
   unchanged stages are not built again.

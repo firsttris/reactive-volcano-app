@@ -1,3 +1,8 @@
+---
+description: >-
+  Every screen of the app: temperature, heater and pump, boost, settings and self-diagnosis for each device.
+---
+
 # Usage
 
 What every screen does, per device family. Device names are used only to describe compatibility; this

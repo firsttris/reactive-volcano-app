@@ -1,3 +1,8 @@
+---
+description: >-
+  How the app and its documentation reach GitHub Pages and Docker Hub: versioning, releasing and secrets.
+---
+
 # Releases & deployment
 
 The app is delivered two ways: the hosted web app on GitHub Pages, updated on every push to `main`, and
@@ -23,7 +28,7 @@ next to the app on GitHub Pages.
 | Trigger | push to `main` (except changes to the README files, `CONTRIBUTING.md` or `LICENSE` only), or by hand; pull requests run the checks without deploying |
 | Build | `bun run build` with base `/reactive-volcano-app/` |
 | SPA fallback | `dist/index.html` is copied to `dist/404.html`, so deep links survive a reload |
-| Documentation | https://firsttris.github.io/reactive-volcano-app/docs/, built from `docs/` with [Zensical](https://zensical.org) (`mkdocs.yml`) and copied to `dist/docs/` before the deployment |
+| Documentation | https://firsttris.github.io/reactive-volcano-app/docs/, built from `docs/` in `website/` and copied to `dist/docs/` before the deployment |
 
 Unit and end-to-end tests and the documentation build must pass before the deployment runs
 ([Continuous integration](testing.md#continuous-integration)). Users receive the new version through the

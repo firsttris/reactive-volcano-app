@@ -35,9 +35,6 @@ src/paraglide
 # TypeScript incremental build info
 *.tsbuildinfo
 
-# Documentation build (zensical build)
-site/
-
-# Python bytecode of the Markdown extensions of the documentation (scripts/docs-*)
-__pycache__/
+# Documentation website (website/)
+website/.astro/
 **/project.inlang/cache/
