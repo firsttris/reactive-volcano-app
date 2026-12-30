@@ -5,19 +5,13 @@ description: >-
 
 # Bluetooth protocol
 
-How the app talks to each device family over Bluetooth Low Energy (GATT). This is **not official
-documentation**: it describes what this app does to interoperate with compatible devices, it may be
-incomplete, and devices or firmware versions may behave differently. The source of truth is the code in
-`src/devices/*/protocol.ts` and its unit tests. See the [legal notice](legal.md).
+How the app talks to each device over Bluetooth LE (GATT): [Desktop](#desktop-volcano-hybrid),
+[Crafty](#crafty--crafty), [Venty / Veazy](#venty--veazy).
 
-## Contents
-
-- [Conventions](#conventions)
-- [Discovery](#discovery)
-- [Desktop (Volcano Hybrid)](#desktop-volcano-hybrid)
-- [Crafty / Crafty+](#crafty--crafty)
-- [Venty / Veazy](#venty--veazy)
-- [Self-diagnosis](#self-diagnosis)
+> [!NOTE]
+> **Not official documentation**: it describes what this app does to interoperate, may be incomplete, and
+> devices or firmware may differ. The source of truth is `src/devices/*/protocol.ts` and its tests
+> ([legal notice](legal.md)).
 
 ## Conventions
 
@@ -231,6 +225,3 @@ registers (desktop, Crafty) or the ANALYSIS response (Venty / Veazy) and returns
 Which error bits mean what is in part undocumented; the app only reports them, it does not interpret
 them further.
 
----
-
-Next: [Architecture](architecture.md) · [Development](development.md#adding-a-device) · [Documentation index](overview.md)
