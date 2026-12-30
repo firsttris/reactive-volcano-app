@@ -10,8 +10,7 @@ A workflow runs a Volcano Hybrid session on its own: heat to a temperature, hold
 
 > [!WARNING]
 > A workflow switches a heating device on and off automatically. Stay with the device while it runs, keep
-> the manufacturer's instructions in mind and stop it if anything looks wrong. See the
-> [legal notice](legal.md#safety-and-intended-use).
+> the manufacturer's instructions in mind and stop it if anything looks wrong.
 
 ![Workflow list](screenshot-volcano-workflows.png)
 
@@ -149,4 +148,4 @@ deletes them. Move them with export / import or a [backup](usage.md#app-settings
 
 ## Safety
 
-Stay with the device while a workflow runs ([legal notice](legal.md#safety-and-intended-use)).
+Heed the [warning above](#workflows) and the [legal notice](legal.md#safety-and-intended-use).

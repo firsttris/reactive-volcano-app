@@ -17,7 +17,7 @@ Open the [app](https://firsttris.github.io/reactive-volcano-app/) (or your [own 
   ([feature table](https://github.com/firsttris/reactive-volcano-app/blob/main/README.md#which-device-can-do-what)).
   Older Volcano models without Bluetooth (Classic, Digit) cannot be controlled.
 - A computer, phone or tablet with **Bluetooth Low Energy** (Bluetooth 4.0 or newer).
-- A **browser with Web Bluetooth** from 2022 or newer: Chrome / Edge 99, Safari 15.4, iOS 15.4 for Bluefy.
+- A **browser with Web Bluetooth** (below), from 2022 or newer: Chrome / Edge 99, or Bluefy on iOS 15.4.
 
 ## Browsers
 

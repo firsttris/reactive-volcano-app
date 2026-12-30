@@ -67,7 +67,7 @@ expect(characteristic.commands()).toEqual([0x02, 0x1d, 0x01, 0x04, 0x05, 0x06]);
 ## End-to-end tests
 
 Playwright starts the dev server (`bun run dev`, port 5173) and runs the specs in Chromium. In CI a test is
-retried twice, traced on the first retry, and the HTML report is uploaded.
+retried twice and traced on the first retry; a failed run uploads the HTML report.
 
 ```bash
 bun run test:e2e          # headless

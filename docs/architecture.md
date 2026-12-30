@@ -179,7 +179,7 @@ sequenceDiagram
 
 | | Where | What |
 |---|---|---|
-| Data | `useWorkflow` (`src/hooks/volcano/useWorkflow.ts`) | list and selection in IndexedDB (`useIndexedDB`, store `VolcanoWorkflowDB`), JSON import and export |
+| Data | `useWorkflow` (`src/hooks/volcano/useWorkflow.ts`) | list and selection in IndexedDB (`useIndexedDB`, database `VolcanoWorkflowDB`, store `keyValueStore`), JSON import and export |
 | Execution | `useWorkflowScheduler` (`src/hooks/volcano/useWorkflowScheduler.ts`) | runs the steps against the desktop store; delays run in a worker (`utils/backgroundTimer.ts`), which browsers throttle less |
 | Scope | `WorkflowRunnerProvider`, above all desktop routes | a run survives navigation; holds the screen wake lock while a workflow runs or the heater is on |
 

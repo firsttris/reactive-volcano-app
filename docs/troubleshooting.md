@@ -49,7 +49,7 @@ Location / Nearby devices permission.
 | Blank or unstyled page | browser too old, see [Browsers](getting-started.md#browsers) |
 | `GATT operation failed` in the console | device busy or asleep: reconnect, or restart the device |
 | Windows: device found, connection hangs | update the Bluetooth driver |
-| *Connect <device>* shows *not reachable*, *Search for device* finds it | wait for *In range* on the button, or use *Search for device*. Linux: see below |
+| *Connect \<device\>* shows *not reachable*, *Search for device* finds it | wait for *In range* on the button, or use *Search for device*. Linux: see below |
 
 ### Linux (Chrome, Brave, Edge)
 
@@ -58,7 +58,7 @@ To connect your last device without the chooser, enable in `chrome://flags` (Bra
 - **Use the new permissions backend for Web Bluetooth** (`#enable-web-bluetooth-new-permissions-backend`)
 - **Experimental Web Platform features** (`#enable-experimental-web-platform-features`)
 
-Then *Connect <device>* appears. Linux cannot tell whether the device is nearby: the app tries a direct
+Then *Connect \<device\>* appears. Linux cannot tell whether the device is nearby: the app tries a direct
 connect for a few seconds and otherwise opens the device chooser. After a dropped connection it retries
 three times.
 
