@@ -5,29 +5,14 @@ description: >-
 
 # Self-hosting
 
-The app is a static single-page application: HTML, JavaScript, CSS and a service worker. There is no
-backend and no database, so hosting it means serving files. The official Docker image does exactly that
-with nginx.
-
-## Contents
-
-- [Requirements](#requirements)
-- [Docker](#docker)
-- [Docker Compose](#docker-compose)
-- [Podman Quadlet](#podman-quadlet)
-- [HTTPS with a reverse proxy](#https-with-a-reverse-proxy)
-- [Serving under a sub-path](#serving-under-a-sub-path)
-- [Any static web server](#any-static-web-server)
-- [Updates](#updates)
-- [Image details](#image-details)
+One container, no database, no settings: run it, put HTTPS in front, open it in the browser.
 
 ## Requirements
 
-- **A secure origin.** Browsers enable Web Bluetooth only on `https://` pages or on
-  `http://localhost`. Accessing the container as `http://192.168.1.10:8080` from your phone will load the
-  page but the connect button will say Web Bluetooth is unavailable. Put it behind HTTPS (below).
-- **The browser device needs Bluetooth**, not the server. The server never talks to the vaporizer; the
-  browser does. The container can run anywhere, for example on a NAS or a Raspberry Pi.
+- **HTTPS or `http://localhost`.** Browsers enable Web Bluetooth only there. `http://192.168.1.10:8080` from
+  your phone loads the page, but the connect button says Web Bluetooth is unavailable.
+- **Bluetooth on the device with the browser**, not on the server, which never talks to the vaporizer. It can
+  be a NAS or a Raspberry Pi.
 
 ## Docker
 
@@ -39,7 +24,8 @@ docker run -d \
   tristanteu/reactive-volcano-app:latest
 ```
 
-Then open `http://localhost:8080` on the same machine, or set up HTTPS for other devices.
+Open `http://localhost:8080` on the same machine; for other devices set up
+[HTTPS](#https-with-a-reverse-proxy).
 
 ## Docker Compose
 
@@ -57,13 +43,13 @@ services:
 docker compose up -d
 ```
 
-The [`docker-compose.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/docker-compose.yml) in the repository also has `build: .`, so
-`docker compose up -d --build` builds the image from your checkout.
+The repository's [`docker-compose.yml`](https://github.com/firsttris/reactive-volcano-app/blob/main/docker-compose.yml)
+also has `build: .`, so `docker compose up -d --build` builds from your checkout.
 
 ## Podman Quadlet
 
-The repository contains a ready Quadlet unit, [`volcano-app.container`](https://github.com/firsttris/reactive-volcano-app/blob/main/volcano-app.container), with
-`AutoUpdate=registry`:
+The repository has a ready unit with `AutoUpdate=registry`,
+[`volcano-app.container`](https://github.com/firsttris/reactive-volcano-app/blob/main/volcano-app.container):
 
 ```bash
 # rootless, for your user
@@ -74,12 +60,12 @@ systemctl --user daemon-reload
 systemctl --user start volcano-app
 ```
 
-For a system-wide (rootful) container, put the file into `/etc/containers/systemd/` and drop `--user`.
-Enable `podman-auto-update.timer` to get new images automatically.
+- System-wide (rootful): put the file into `/etc/containers/systemd/` and drop `--user`.
+- New images automatically: enable `podman-auto-update.timer`.
 
 ## HTTPS with a reverse proxy
 
-Any reverse proxy that terminates TLS works. Examples for the container listening on port 8080:
+Any reverse proxy that terminates TLS works; the container listens on port 8080.
 
 <details open>
 <summary><b>Caddy</b></summary>
@@ -90,8 +76,8 @@ vaporizer.example.com {
 }
 ```
 
-Caddy fetches a certificate on its own. For a name that only exists in your LAN, use
-`tls internal` and trust Caddy's root certificate on your devices.
+Caddy gets a certificate itself. For a name that exists only in your LAN, use `tls internal` and trust
+Caddy's root certificate on your devices.
 
 </details>
 
@@ -137,16 +123,15 @@ services:
 
 ## Serving under a sub-path
 
-The Docker image is built for the **domain root** (`/`). To serve the app under a path such as
-`https://example.com/vaporizer/`, build it with a matching base:
+The image is built for the domain root (`/`). For a path such as `https://example.com/vaporizer/`, build
+with that base; deep links and offline start keep working:
 
 ```bash
 bun install --frozen-lockfile
 bun --bun vite build --base=/vaporizer/   # → dist/
 ```
 
-`bun run build` does the same for the GitHub Pages path `/reactive-volcano-app/`. The router and the
-service worker pick the base up from the build, so deep links and offline start keep working.
+`bun run build` does this for the GitHub Pages path `/reactive-volcano-app/`.
 
 ## Any static web server
 
@@ -156,14 +141,13 @@ Build once and copy `dist/` anywhere:
 bun install --frozen-lockfile && bun run build:root   # → dist/
 ```
 
-Two things the server must do:
+The server must do two things
+([`nginx.conf`](https://github.com/firsttris/reactive-volcano-app/blob/main/nginx.conf) is a working example):
 
-1. **SPA fallback**: answer unknown paths (`/device/volcano/settings`) with `index.html`, otherwise a
-   reload on a deep link gives a 404. On GitHub Pages the build workflow copies `index.html` to
-   `404.html` for this.
-2. **Caching**: files under `/assets/` have content hashes and can be cached forever; `index.html`,
-   `sw.js` and the manifest must not be cached, or updates arrive late. The bundled
-   [`nginx.conf`](https://github.com/firsttris/reactive-volcano-app/blob/main/nginx.conf) is a working reference.
+1. **SPA fallback**: answer unknown paths (`/device/volcano/settings`) with `index.html`, or reloading a
+   deep link gives a 404. On GitHub Pages the workflow copies `index.html` to `404.html`.
+2. **Caching**: files under `/assets/` can be cached forever; `index.html`, `sw.js` and the manifest must
+   not be cached, or updates arrive late.
 
 ## Updates
 
@@ -174,13 +158,12 @@ Two things the server must do:
 | Podman Quadlet | automatic with `podman-auto-update.timer`, or `podman auto-update` |
 | Static | rebuild and replace `dist/` |
 
-The app looks for a new version when it is opened and every hour; it switches right away, or asks first
-while a device is connected.
+Open apps pick up a new version by themselves ([Updates](getting-started.md#updates)).
 
-> **Upgrading from an image that listened on port 80:** the container no longer runs as root and
-> therefore listens on **8080** instead of 80. Change the port mapping from `8080:80` to `8080:8080`
-> (`-p`, `ports:` or `PublishPort=`). With Quadlet's automatic updates, update the unit before the new
-> image arrives, otherwise the app stops answering until you do.
+> [!WARNING]
+> **Upgrading from an image that listened on port 80:** the container no longer runs as root and listens on
+> **8080**. Change `8080:80` to `8080:8080` (`-p`, `ports:` or `PublishPort=`). With Quadlet auto-updates,
+> update the unit *before* the new image arrives, or the app stops answering until you do.
 
 ## Image details
 
@@ -196,7 +179,3 @@ while a device is connected.
 | Outbound traffic | none |
 
 How images are built and published: [Releases & deployment](releases.md).
-
----
-
-Next: [Troubleshooting](troubleshooting.md) · [Privacy & security](privacy-security.md) · [Documentation index](overview.md)
