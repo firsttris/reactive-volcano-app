@@ -5,15 +5,7 @@ description: >-
 
 # Development
 
-```bash
-git clone https://github.com/firsttris/reactive-volcano-app.git
-cd reactive-volcano-app
-bun install
-bun run dev
-```
-
-The app runs at `http://localhost:5173`; no device is needed with the
-[Bluetooth mock](#working-without-a-device).
+Run the app, check it, extend it. No device is needed with the [Bluetooth mock](#working-without-a-device).
 
 ## Requirements
 
@@ -24,8 +16,15 @@ The app runs at `http://localhost:5173`; no device is needed with the
 
 ## Setup
 
-The commands above. The dev server listens on all interfaces (`vite --host`), port **5173**; `localhost` is a
-secure context. For another device on your network see [Debugging on Android](#debugging-on-android).
+```bash
+git clone https://github.com/firsttris/reactive-volcano-app.git
+cd reactive-volcano-app
+bun install
+bun run dev
+```
+
+The dev server is at `http://localhost:5173` (port **5173**, all interfaces: `vite --host`). `localhost` is a
+secure context; for another device see [Debugging on Android](#debugging-on-android).
 
 ## Scripts
 
