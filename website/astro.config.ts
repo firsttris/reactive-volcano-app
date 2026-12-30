@@ -4,6 +4,7 @@
 import { docsConfig } from "@speicherstadt/docs";
 import { defineConfig } from "astro/config";
 import { footer } from "./src/footer.ts";
+import { movedAnchors } from "./src/moved-anchors.ts";
 import { nav } from "./src/nav.ts";
 import {
   DESCRIPTION,
@@ -36,6 +37,9 @@ export default defineConfig(
     nav,
     // Anchors like on GitHub, as the old website made them (#crafty--crafty)
     anchors: "unicode",
+    // Old anchors whose section is gone: tables of contents (the website has its own) and the parts of
+    // the overview that repeated the start page and the architecture page
+    movedAnchors,
     footer,
     // What the old site served from docs/
     files: ["*.png", "assets/icon.svg", "assets/favicon.png"],
