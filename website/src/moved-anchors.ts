@@ -14,4 +14,10 @@ export const movedAnchors: MovedAnchors = {
       "troubleshooting#the-connect-button-says-web-bluetooth-is-not-available",
   },
   "privacy-security": { contents: "privacy-security#what-leaves-your-device" },
+  "self-hosting": { contents: "self-hosting#requirements" },
+  architecture: { contents: "architecture#overview" },
+  protocol: { contents: "protocol#conventions" },
+  development: { contents: "development#requirements" },
+  testing: { contents: "testing#overview" },
+  releases: { contents: "releases#cutting-a-release" },
 };
