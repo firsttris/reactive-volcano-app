@@ -5,37 +5,6 @@ description: >-
 
 # Development
 
-Everything you need to work on the app: setup, scripts, project layout, conventions, translations,
-adding a device and debugging on a phone.
-
-## Contents
-
-- [Requirements](#requirements)
-- [Setup](#setup)
-- [Scripts](#scripts)
-- [Project structure](#project-structure)
-- [Conventions](#conventions)
-- [Translations](#translations)
-- [UI components](#ui-components)
-- [Adding a setting or feature](#adding-a-setting-or-feature)
-- [Adding a device](#adding-a-device)
-- [Working without a device](#working-without-a-device)
-- [Debugging on Android](#debugging-on-android)
-- [Updating screenshots](#updating-screenshots)
-- [App icons](#app-icons)
-- [Social preview](#social-preview)
-
-## Requirements
-
-- **[Bun](https://bun.sh)** in the version of `packageManager` in `package.json`: it installs the
-  packages and runs the scripts, Vite, Vitest and Playwright.
-- **Chrome or Edge** for Web Bluetooth (see [Getting started](getting-started.md#browsers)), plus a
-  compatible device for real-world testing. Most work can be done against the
-  [Bluetooth mock](#working-without-a-device).
-- Optional: Docker, to test the production image.
-
-## Setup
-
 ```bash
 git clone https://github.com/firsttris/reactive-volcano-app.git
 cd reactive-volcano-app
@@ -43,9 +12,20 @@ bun install
 bun run dev
 ```
 
-The dev server listens on all interfaces (`vite --host`) at port **5173**. `http://localhost:5173` is a
-secure context, so Web Bluetooth works there. For another device on your network see
-[Debugging on Android](#debugging-on-android).
+The app runs at `http://localhost:5173`; no device is needed with the
+[Bluetooth mock](#working-without-a-device).
+
+## Requirements
+
+- **[Bun](https://bun.sh)** in the version of `packageManager` in `package.json`.
+- **Chrome or Edge** for Web Bluetooth ([Getting started](getting-started.md#browsers)), and a compatible
+  device for real-world testing.
+- Optional: Docker, to test the production image.
+
+## Setup
+
+The commands above. The dev server listens on all interfaces (`vite --host`), port **5173**; `localhost` is a
+secure context. For another device on your network see [Debugging on Android](#debugging-on-android).
 
 ## Scripts
 
@@ -70,7 +50,7 @@ secure context, so Web Bluetooth works there. For another device on your network
 Before a pull request: `bun run typecheck && bun run lint && bun run test && bun run test:e2e`.
 
 The documentation website is built from `docs/` in `website/`
-([@speicherstadt/docs](https://github.com/Speicherstadt/bausteine/tree/main/packages/docs), Astro Starlight):
+([@speicherstadt/docs](https://github.com/Speicherstadt/bausteine/tree/main/packages/docs)):
 
 ```bash
 cd website && bun install
@@ -136,14 +116,13 @@ The layering behind `devices/` is explained in [Architecture](architecture.md#la
 ## Translations
 
 Texts live in `messages/en.json` and `messages/de.json`
-([Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs), message format plugin).
+([Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs)).
 
 - Keys follow `area_group_name`, for example `settings_permanentBoost`, `workflow_stepOf`.
 - Placeholders use braces: `"workflow_stepOf": "Step {current}/{total}"`.
 - Plurals use the message format's `match` syntax, see `workflow_stepCount`.
-- Components import `m` and call `m.settings_title()`; the compiler creates one typed function per key.
-- `bun run i18n` compiles them to `src/paraglide`; `dev`, `build`, `typecheck` and `test` do that on
-  their own.
+- Components import `m` and call `m.settings_title()`.
+- `bun run i18n` compiles them to `src/paraglide`; `dev`, `build`, `typecheck` and `test` do that themselves.
 - `tests/i18n.test.ts` fails when the two files have different keys or placeholders, or when a message
   is not used anywhere in `src/`.
 
@@ -152,17 +131,16 @@ Adding a language: add `messages/<locale>.json` with all keys, add the locale to
 
 ## UI components
 
-- Primitives in `src/components/ui` come from [solid-ui](https://www.solid-ui.com) (Kobalte underneath)
-  and are owned by this repository; adapt them freely.
-- Styling with Tailwind utility classes and the tokens from `src/css/main.css`
-  (`bg-card`, `text-muted-foreground`, `text-primary`, `bg-primary-soft` …). Do not hard-code colors, so
-  light and dark mode keep working.
-- Icons from [Lucide](https://lucide.dev): `src/components/icons.tsx` turns the icon data of the
-  `lucide` package into Solid components. Add an icon there, then import it from that file; only the
-  icons listed there end up in the bundle.
-- Links and `navigate()` take full paths from `buildRoute` in `src/routes.ts`. They carry the base path
-  (`/reactive-volcano-app` on GitHub Pages), which the router does not add to a path starting with `/`.
-  The router sets `aria-current="page"` on a link to the current page itself.
+- Primitives in `src/components/ui` come from [solid-ui](https://www.solid-ui.com) (Kobalte underneath) and
+  belong to this repository: adapt them freely.
+- Style with Tailwind classes and the tokens from `src/css/main.css` (`bg-card`, `text-muted-foreground`,
+  `text-primary`, `bg-primary-soft` …), no hard-coded colors.
+- Icons from [Lucide](https://lucide.dev): add them to `src/components/icons.tsx` and import from there; only
+  those end up in the bundle.
+- Links and `navigate()` take full paths from `buildRoute` (`src/routes.ts`), with the base path
+  (`/reactive-volcano-app` on GitHub Pages).
+- Build settings screens from `SettingsSection`, `SettingSwitch`, `SettingSlider`, `SettingRow` and
+  `InfoRow` in `src/components/Settings.tsx`.
 
 ## Solid 2.0
 
@@ -179,8 +157,6 @@ The app runs on Solid 2.0, whose API differs a lot from Solid 1.x. Before writin
 
 `bun run lint` runs `scripts/solid2.ts`, which fails on Solid 1.x forms (`onMount`, `.Provider`,
 `mergeProps`, `<Index>` …).
-- Settings screens are built from `SettingsSection`, `SettingSwitch`, `SettingSlider`, `SettingRow` and
-  `InfoRow` in `src/components/Settings.tsx`.
 
 ## Adding a setting or feature
 
@@ -217,30 +193,27 @@ Typical path for a new device option, for example a new Venty / Veazy switch:
 
 ## Working without a device
 
-`e2e/helpers/bluetooth-mock.ts` replaces `navigator.bluetooth` with a simulated device (desktop,
-Crafty, Venty or Veazy) including services, characteristics, reads, writes and notifications. It is
-used by the end-to-end tests, and the easiest way to explore the UI without hardware is Playwright's UI
-mode:
+The end-to-end tests fake `navigator.bluetooth` with a simulated desktop, Crafty, Venty or Veazy
+(`e2e/helpers/bluetooth-mock.ts`). The easiest way to explore the UI without hardware is Playwright's UI mode:
 
 ```bash
 bun run test:e2e:ui
 ```
 
-Pick a test, run it, then use the *Pick locator* and timeline views to inspect every step. See
-[Testing](testing.md#the-bluetooth-mock).
+Run a test, then use *Pick locator* and the timeline to inspect each step
+([Testing](testing.md#the-bluetooth-mock)).
 
 ## Debugging on Android
 
-Phones reach the dev server only over your LAN IP, which is not a secure context. Chrome can be told to
-treat it as one:
+Over your LAN IP the dev server is not a secure context, unless you tell Chrome:
 
 1. Enable **USB debugging** on the phone and connect it to the computer.
 2. On the **phone**, open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add
    `http://<your-computer-ip>:5173`, enable it and restart Chrome.
    ![The insecure origins flag](chrome-insecure-origins.png)
 3. Start `bun run dev` and open `http://<your-computer-ip>:5173` on the phone.
-4. On the computer, open `chrome://inspect/#devices` and click **inspect** next to the tab. You get the
-   full DevTools for the page on the phone, including the console with Bluetooth errors.
+4. On the computer, open `chrome://inspect/#devices` and click **inspect** next to the tab: full DevTools
+   with the console and its Bluetooth errors.
    ![chrome://inspect](inspect.png)
 
 Alternatively use `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173` on the phone, which is
@@ -248,50 +221,35 @@ a secure context without any flag.
 
 ## Updating screenshots
 
-All images of the app in `docs/` are rendered from the running app against the Bluetooth mock, in
-English, dark mode, at phone size:
-
 ```bash
-bun run screenshots
+bun run screenshots     # writes docs/screenshot-*.png and docs/hero.png
 ```
 
-This runs `scripts/screenshots.spec.ts` with `playwright.screenshots.config.ts` (it starts the dev
-server if none is running), writes `docs/screenshot-*.png` and composes `docs/hero.png`. If Playwright's
-bundled browser is not installed, point it at a local Chromium:
+It renders the app against the Bluetooth mock (English, dark, phone size) with
+`playwright.screenshots.config.ts`. Without Playwright's browser:
 `CHROMIUM_PATH=/usr/bin/chromium bun run screenshots`.
 
 After a change to the look, run **Update screenshots** (Actions → Run workflow,
-`.github/workflows/screenshots.yml`) on the branch: it takes the pictures and the social preview in
-the official Playwright image and commits the ones that changed.
+`.github/workflows/screenshots.yml`) on the branch: it renders pictures and social preview and commits those
+that changed.
 
 ## App icons
 
-Every icon (favicon, PWA icons, maskable icon, Apple touch icon) is rendered from one source,
-`scripts/icons/icon.svg`:
+All icons in `public/` (favicon, PWA, maskable, Apple touch) come from `scripts/icons/icon.svg`:
 
 ```bash
 bun run icons
 ```
 
-`scripts/icons/generate.mjs` writes `public/pwa-192x192.png`, `pwa-512x512.png`, the full-bleed
-`maskable-512x512.png` and `apple-touch-icon.png`, `favicon.ico` (16, 32 and 48 px) and `favicon.svg`.
-Keep the artwork inside the central circle (80 % of the width): Android crops maskable icons to a
-circle or squircle. `bun run screenshots` also refreshes `public/screenshots/`, which Android shows in
-the install dialog. Use `CHROMIUM_PATH` here as well if the bundled browser is missing.
+Keep the artwork in the central 80 % of the width: Android crops maskable icons. `bun run screenshots` also
+refreshes `public/screenshots/` for the install dialog. `CHROMIUM_PATH` works here too.
 
 ## Social preview
 
-The image GitHub shows when the repository is shared (1280 × 640) is rendered from
-`scripts/social-preview/social-preview.html`, with the icon and the screenshots from `docs/`:
-
 ```bash
-bun run social-preview
+bun run social-preview  # writes docs/social-preview.png (1280 × 640)
 ```
 
-It writes `docs/social-preview.png`. Upload it under *Settings → General → Social preview*; GitHub does
-not read it from the repository. Render it again after `bun run screenshots` or a change to the icon.
-`CHROMIUM_PATH` works here too.
-
----
-
-Next: [Testing](testing.md) · [Architecture](architecture.md) · [Documentation index](overview.md)
+It renders `scripts/social-preview/social-preview.html` with the icon and screenshots; run it again after
+`bun run screenshots` or an icon change. Upload it under *Settings → General → Social preview*: GitHub does not
+read it from the repository. `CHROMIUM_PATH` works here too.
