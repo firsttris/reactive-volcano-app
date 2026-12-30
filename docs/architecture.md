@@ -5,24 +5,8 @@ description: >-
 
 # Architecture
 
-The app is a client-only single-page application. Everything, including the Bluetooth protocol, runs in
-the browser; there is no server component. This page explains how it is put together and why.
-
-## Contents
-
-- [Overview](#overview)
-- [Layers](#layers)
-- [Connecting](#connecting)
-- [The Bluetooth queue](#the-bluetooth-queue)
-- [Device modules](#device-modules)
-- [Writing values](#writing-values)
-- [Routing and providers](#routing-and-providers)
-- [Workflows](#workflows)
-- [UI](#ui)
-- [Internationalization](#internationalization)
-- [PWA and offline](#pwa-and-offline)
-- [Build and runtime targets](#build-and-runtime-targets)
-- [Design decisions](#design-decisions)
+A client-only single-page app: everything, the Bluetooth protocol included, runs in the browser. Here is how
+it fits together and [why](#design-decisions).
 
 ## Overview
 
@@ -68,9 +52,8 @@ Shared building blocks live in `src/devices/shared/`:
 
 ## Connecting
 
-`createBluetoothConnection` (`src/bluetooth/connection.ts`) owns the connection;
-`BluetoothProvider` only puts it into a context. The device chooser, opening the driver and the last used
-device are separate files next to it:
+`createBluetoothConnection` (`src/bluetooth/connection.ts`) owns the connection; `BluetoothProvider` only puts
+it into a context. Chooser, opening the driver and the last used device are files next to it.
 
 ```mermaid
 sequenceDiagram
@@ -101,28 +84,22 @@ sequenceDiagram
   driver from it (`volcanoDriver`, `ventyVeazyDriver`, `craftyDriver`); everything else only sees
   `deviceInfo` and `connectionState`.
 - **Errors**: closing the chooser (`NotFoundError`) is not reported. Every other failure becomes a
-  `ConnectionError` (`failed` with a message, or `lost`) that the connect screen shows.
-- **Cleanup**: on disconnect or failure, drivers are disposed (notifications stopped, listeners removed,
-  timers cleared) before the GATT connection is dropped.
+  `ConnectionError` (`failed`, `lost` or `unreachable`) shown on the connect screen.
+- **Cleanup**: on disconnect or failure, drivers are disposed before the GATT connection is dropped.
 
 ## The Bluetooth queue
 
-Web Bluetooth implementations reject or silently drop a GATT operation while another one is in flight
-("GATT operation already in progress"). Instead of handling that in every component, **every** GATT call,
-including `getPrimaryService`, `getCharacteristic`, `readValue`, `writeValue` and
-`startNotifications`, goes through one global queue:
+Browsers reject or drop a GATT operation while another is in flight, so **every** GATT call
+(`getPrimaryService`, `getCharacteristic`, `readValue`, `writeValue`, `startNotifications`) goes through one
+global queue (`src/utils/bluetoothQueue.ts`):
 
 ```ts
-// src/utils/bluetoothQueue.ts
 const queue = new PQueue({ concurrency: 1, timeout: timeoutMs });
 ```
 
-An operation that hangs would block everything behind it, including switching the heater off. It fails
-after 10 seconds; as the browser may still consider it in flight, the connection is dropped and set up
-again.
-
-The queue is passed into each `connect<Family>()` function and driver, which keeps drivers testable
-(tests pass their own queue and fake characteristics).
+A hanging operation would block everything behind it, switching the heater off included. It fails after 10
+seconds and the connection is set up again. Each `connect<Family>()` gets the queue as a parameter, so tests
+pass their own.
 
 ## Device modules
 
@@ -136,18 +113,13 @@ The queue is passed into each `connect<Family>()` function and driver, which kee
 
 The byte-level details are documented in [Bluetooth protocol](protocol.md).
 
-**Demo.** `src/devices/demo` has a simulated driver per family with the same interface as the real one, so
-stores and views do not know the difference. It is loaded only when someone starts the demo.
+**Demo.** `src/devices/demo` has a simulated driver per family with the same interface, loaded only when
+someone starts the demo.
 
 ## Writing values
 
-Two problems meet when a user changes a number on a BLE device:
-
-1. A + button pressed ten times would cause ten writes queued behind each other.
-2. The device echoes intermediate values back as notifications, which would make the number on screen
-   jump back while the user is still clicking.
-
-`createDebouncedWriter` solves both per field:
+Ten taps on + must not queue ten writes, and the device's echo of an older value must not make the number jump
+back. `createDebouncedWriter` solves both per field:
 
 ```mermaid
 sequenceDiagram
@@ -169,10 +141,10 @@ sequenceDiagram
   Dev-->>Store: notification 182 → applied
 ```
 
-Switches (heater, pump, options) are not debounced: the store updates optimistically and writes at
-once; the next notification or read-back confirms the value. When a write fails, the user gets a
-message and the store reads the real state again. Workflows use `applyTargetTemp`, which
-writes immediately and awaits the write.
+- **Switches** (heater, pump, options) are written at once: the store updates optimistically, the next
+  notification or read-back confirms.
+- **A failed write** shows a message and the store reads the real state again.
+- **Workflows** use `applyTargetTemp`, which writes at once and awaits it.
 
 ## Routing and providers
 
@@ -193,71 +165,65 @@ writes immediately and awaits the write.
   /workflows  ·  /workflows/:id  ·  /history  ·  /settings
 ```
 
-- Route constants and typed builders live in `src/routes.ts` (`ROUTES`, `buildRoute`); components never
-  hard-code paths.
-- The route tree is one `createRouter({ base, routes })` in `src/Router.tsx` (`@solidjs/router` 2). Its
-  `base` comes from Vite's `BASE_URL`, so the same code runs at `/` and under `/reactive-volcano-app/`.
-  The router does not add the base to a path starting with `/`, so `buildRoute` returns full paths
-  with the base for links and `navigate()`.
+- Paths come from `src/routes.ts` (`ROUTES`, `buildRoute`), never hard-coded.
+- One `createRouter({ base, routes })` in `src/Router.tsx` (`@solidjs/router` 2); `base` is Vite's
+  `BASE_URL`, so the code runs at `/` and `/reactive-volcano-app/`. `buildRoute` returns full paths with it.
 - Device shells redirect to `/` when the connection is gone, so a reload on a device URL ends on the
   connect screen.
 - App-wide providers in `src/index.tsx`: `DarkModeProvider › EffectsProvider ›
   ToastProvider › BluetoothProvider › HistoryProvider › WorkflowProvider`.
-- Device providers render their children only once a driver exists and create the store inside the
-  provider's owner, so the store's `onCleanup` unsubscribes from the driver when the route unmounts.
+- Device providers render their children only once a driver exists; the store's `onCleanup` unsubscribes when
+  the route unmounts.
 
 ## Workflows
 
-- **Data**: `useWorkflow` (`src/hooks/volcano/useWorkflow.ts`) keeps the workflow list and the selected
-  workflow in IndexedDB through `useIndexedDB` (one key-value store, `VolcanoWorkflowDB`). It also
-  implements JSON import and export. `WorkflowProvider` sits above the routes, so the list also works
-  without a device; `useWorkflowArea` tells the views whether they can start a workflow.
-- **Execution**: `useWorkflowScheduler` (`src/hooks/volcano/useWorkflowScheduler.ts`) runs the steps
-  against the desktop store. Every run gets an id; pause and stop increment it and reject all pending
-  delays, so a cancelled run can never switch the heater or pump afterwards. Stopping sends both off
-  commands regardless of the state on screen. The delays run in a worker (`utils/backgroundTimer.ts`),
-  whose timers browsers throttle less in the background.
-- **Interruption**: when the runner is unmounted because the connection is gone, `WorkflowProvider` keeps
-  the workflow and its step for 15 minutes; the next runner starts paused there.
-- **Scope**: `WorkflowRunnerProvider` sits above all desktop routes, so a running workflow survives
-  navigation between control, workflows and settings and its status bar stays visible. It also holds
-  the screen wake lock while a workflow runs or the heater is on.
+| | Where | What |
+|---|---|---|
+| Data | `useWorkflow` (`src/hooks/volcano/useWorkflow.ts`) | list and selection in IndexedDB (`useIndexedDB`, store `VolcanoWorkflowDB`), JSON import and export |
+| Execution | `useWorkflowScheduler` (`src/hooks/volcano/useWorkflowScheduler.ts`) | runs the steps against the desktop store; delays run in a worker (`utils/backgroundTimer.ts`), which browsers throttle less |
+| Scope | `WorkflowRunnerProvider`, above all desktop routes | a run survives navigation; holds the screen wake lock while a workflow runs or the heater is on |
 
-Behaviour and file format from a user's view: [Workflows](workflows.md).
+- `WorkflowProvider` sits above all routes, so the list works without a device; `useWorkflowArea` says whether a
+  view may start one.
+- Pause and stop cancel the run's pending delays, so it can never switch anything afterwards.
+- When the connection drops, `WorkflowProvider` keeps workflow and step for 15 minutes; the next run starts
+  paused there.
+
+Behaviour and file format: [Workflows](workflows.md).
 
 ## UI
 
-- **Solid 2.0** with fine-grained reactivity: a notification updates one store field and re-renders only
-  the text nodes that read it. No virtual DOM, small bundle.
-- **Tailwind CSS 4** with design tokens as CSS variables in `src/css/main.css` (light and dark sets,
-  orange primary), **solid-ui** components (`src/components/ui`, generated from the shadcn-style
-  registry, built on **Kobalte** for accessible primitives), **Lucide** icons, only those listed in
-  `src/components/icons.tsx`.
-- **Fonts**: Geist and Geist Mono, bundled through Fontsource; no external font requests.
-- **Dark mode**: a class on `<html>`, set before first paint by an inline script in `index.html`
-  (no flash), then managed by `DarkModeProvider`; follows `prefers-color-scheme` until the user picks.
-- **Shared device widgets**: `TemperatureGauge` (arc, status chip, time-to-target estimate from a 15 s
-  sample window), `TemperatureControls` (− / + with `RepeatButton`, presets), `BatteryChip`,
-  `AnalysisSection`, `FactoryReset`, `Settings` rows.
+- **Solid 2.0**: fine-grained reactivity, a notification updates only the text nodes that read the field.
+- **Tailwind CSS 4**, tokens in `src/css/main.css` (light and dark, orange primary).
+- **solid-ui** components (`src/components/ui`, built on **Kobalte**) and **Lucide** icons
+  (`src/components/icons.tsx`).
+- **Fonts**: Geist and Geist Mono via Fontsource, no external requests.
+- **Dark mode**: a class on `<html>`, set before first paint by an inline script in `index.html`, then by
+  `DarkModeProvider`; follows `prefers-color-scheme` until you choose.
+- **Shared widgets**: `TemperatureGauge` (arc, status, time to target from a 15 s window),
+  `TemperatureControls` (− / + with `RepeatButton`, presets), `BatteryChip`, `AnalysisSection`,
+  `FactoryReset`, `Settings` rows.
 
 ## Internationalization
 
-[Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) compiles
-`messages/en.json` and `messages/de.json` into typed, tree-shakable functions in `src/paraglide`
-(generated, not committed). Components call `m.settings_title()`; a missing key is a type error.
-The locale is the one chosen in the settings, otherwise the browser's preferred language, with English
-as the fallback. `src/utils/locale.ts` makes it a signal, so switching needs no reload. Self-diagnosis findings are message keys, so device modules
-stay free of UI text.
+[Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) compiles `messages/en.json` and
+`messages/de.json` into typed functions in `src/paraglide` (not committed); a missing key is a type error.
+
+- Locale: the one chosen in settings, else the browser's, else English. `src/utils/locale.ts` makes it a
+  signal, so switching needs no reload.
+- Self-diagnosis findings are message keys, so device modules hold no UI text.
 
 ## PWA and offline
 
-`vite-plugin-pwa` generates the web app manifest and a Workbox service worker that precaches the
-build, except what only installing needs (screenshots, 512 px icons, Apple touch icon). With
-`registerType: "prompt"` a new version waits: `UpdatePrompt` activates it at once without a connected
-device and asks first with one, since reloading ends the connection. The
-nginx configuration serves hashed assets as immutable and `index.html` with `no-cache`, so updates are
-picked up promptly. The Docker build writes `.gz` copies of all text files
-([`scripts/precompress.mjs`](https://github.com/firsttris/reactive-volcano-app/blob/main/scripts/precompress.mjs)), which nginx serves with `gzip_static`.
+`vite-plugin-pwa` generates the manifest and a Workbox service worker that precaches the build, except what only
+installing needs (screenshots, 512 px icons, Apple touch icon).
+
+- **Updates** (`registerType: "prompt"`): `UpdatePrompt` activates a new version at once without a connected
+  device and asks first with one.
+- **Caching**: nginx serves hashed assets as immutable and `index.html` with `no-cache`.
+- **Compression**: the Docker build writes `.gz` copies
+  ([`scripts/precompress.mjs`](https://github.com/firsttris/reactive-volcano-app/blob/main/scripts/precompress.mjs))
+  for nginx's `gzip_static`.
 
 ## Build and runtime targets
 
@@ -283,7 +249,3 @@ picked up promptly. The Docker build writes `.gz` copies of all text files
 | **Paraglide** | compile-time, typed messages; unused messages are tree-shaken and tested for |
 | **Workflows in IndexedDB** | durable, larger than `localStorage`, no account needed |
 | **Routes as constants + builders** | one place to change paths, no broken links from typos |
-
----
-
-Next: [Bluetooth protocol](protocol.md) · [Development](development.md) · [Documentation index](overview.md)
