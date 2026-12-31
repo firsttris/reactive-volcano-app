@@ -217,7 +217,7 @@
   "workflow_stepDeleted": "Step {number} deleted",
   "app_updateAvailable": "A new version is available",
   "app_reload": "Reload",
-  "crafty_oldHeaterUnavailable": "Heater controls are not available on older Crafty models (firmware 2.51 or lower).",
+  "crafty_oldHeaterUnavailable": "Heater controls are not available on older Crafty models (firmware older than 2.51).",
   "crafty_oldDetected": "Older Crafty detected. Some features are not available.",
   "crafty_usageTime": "Usage time",
   "crafty_autoOffRemaining": "Auto-off in",
