@@ -217,7 +217,7 @@
   "workflow_stepDeleted": "Schritt {number} gelöscht",
   "app_updateAvailable": "Eine neue Version ist verfügbar",
   "app_reload": "Neu laden",
-  "crafty_oldHeaterUnavailable": "Auf älteren Crafty-Modellen (Firmware 2.51 oder älter) lässt sich die Heizung nicht steuern.",
+  "crafty_oldHeaterUnavailable": "Auf älteren Crafty-Modellen (Firmware älter als 2.51) lässt sich die Heizung nicht steuern.",
   "crafty_oldDetected": "Älterer Crafty erkannt. Einige Funktionen sind nicht verfügbar.",
   "crafty_usageTime": "Nutzungsdauer",
   "crafty_autoOffRemaining": "Abschaltung in",
