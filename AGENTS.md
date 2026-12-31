@@ -22,3 +22,9 @@ is 1.x. Every change to Solid code relies on [`docs/solid-2.0/`](docs/solid-2.0/
 ## Checks
 
 Before a pull request: `bun run typecheck && bun run lint && bun run test && bun run test:e2e`.
+
+## Documentation
+
+`docs/` becomes the website (`website/`): as much as needed, as little as possible. The start page and the
+overview exist in English and German (`docs/de/`); change both in the same pull request. Every change to
+Markdown is reviewed with the skill [`docs-review`](.agents/skills/docs-review/SKILL.md).

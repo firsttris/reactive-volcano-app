@@ -1,17 +1,12 @@
+---
+description: >-
+  Unit tests, end-to-end tests with a simulated Bluetooth stack, static checks, CI and the real-device checklist.
+---
+
 # Testing
 
-Three levels, all runnable without a device: unit tests for the protocol and logic, end-to-end tests of
-the whole app against a simulated Web Bluetooth stack, and checks on types, lint and translations.
-
-## Contents
-
-- [Overview](#overview)
-- [Unit tests](#unit-tests)
-- [End-to-end tests](#end-to-end-tests)
-- [The Bluetooth mock](#the-bluetooth-mock)
-- [Static checks](#static-checks)
-- [Continuous integration](#continuous-integration)
-- [Testing on a real device](#testing-on-a-real-device)
+Everything runs without a device: unit tests, end-to-end tests against a simulated Web Bluetooth stack, and
+checks of types, lint and translations.
 
 ## Overview
 
@@ -23,6 +18,33 @@ the whole app against a simulated Web Bluetooth stack, and checks on types, lint
 | Lint / format | Biome | whole repository | `bun run lint` |
 
 ## Unit tests
+
+```bash
+bun run test             # once
+bun run test:watch       # on change
+bun run test:coverage    # with a v8 coverage report in coverage/
+```
+
+Drivers take the queue and characteristics as parameters, so tests pass fakes and assert the exact bytes
+written:
+
+```ts
+// src/devices/ventyVeazy/driver.test.ts (shortened)
+class FakeCharacteristic extends EventTarget implements ControlCharacteristic {
+  written: number[][] = [];
+  async writeValue(value: BufferSource) {
+    this.written.push([...new Uint8Array(value as ArrayBuffer)]);
+  }
+  notify(bytes: number[]) { /* sets value, dispatches characteristicvaluechanged */ }
+}
+
+const driver = createVentyVeazyDriver(characteristic, "VENTY", new PQueue({ concurrency: 1 }));
+await driver.start();
+expect(characteristic.commands()).toEqual([0x02, 0x1d, 0x01, 0x04, 0x05, 0x06]);
+```
+
+<details>
+<summary>What the unit tests cover</summary>
 
 | File | Covers |
 |---|---|
@@ -40,33 +62,22 @@ the whole app against a simulated Web Bluetooth stack, and checks on types, lint
 | `hooks/utils/useIndexedDB.test.ts` | the IndexedDB hook against an in-memory mock |
 | `tests/i18n.test.ts` | same keys and placeholders in English and German, every message used, every used key defined |
 
-Drivers take the Bluetooth queue and characteristics as parameters, so tests pass fakes and assert the
-exact bytes written:
-
-```ts
-// src/devices/ventyVeazy/driver.test.ts (shortened)
-class FakeCharacteristic extends EventTarget implements ControlCharacteristic {
-  written: number[][] = [];
-  async writeValue(value: BufferSource) {
-    this.written.push([...new Uint8Array(value as ArrayBuffer)]);
-  }
-  notify(bytes: number[]) { /* sets value, dispatches characteristicvaluechanged */ }
-}
-
-const driver = createVentyVeazyDriver(characteristic, "VENTY", new PQueue({ concurrency: 1 }));
-await driver.start();
-expect(characteristic.commands()).toEqual([0x02, 0x1d, 0x01, 0x04, 0x05, 0x06]);
-```
-
-```bash
-bun run test             # once
-bun run test:watch       # on change
-bun run test:coverage    # with a v8 coverage report in coverage/
-```
+</details>
 
 ## End-to-end tests
 
-Playwright starts the dev server (`bun run dev`, port 5173) and runs the specs in Chromium:
+Playwright starts the dev server (`bun run dev`, port 5173) and runs the specs in Chromium. In CI a test is
+retried twice and traced on the first retry; a failed run uploads the HTML report.
+
+```bash
+bun run test:e2e          # headless
+bun run test:e2e:ui       # interactive UI mode
+bun run test:e2e:debug    # step through with the inspector
+bun run test:e2e:report   # open the last HTML report
+```
+
+<details>
+<summary>What the specs cover</summary>
 
 | Spec | Covers |
 |---|---|
@@ -77,21 +88,12 @@ Playwright starts the dev server (`bun run dev`, port 5173) and runs the specs i
 | `workflow.spec.ts` | run to the end, pause, resume, stop, lost connection, failed switch-off, recorded session |
 | `offline.spec.ts` | demo, presets, °F steps, editing without a device, backup, language |
 
-```bash
-bun run test:e2e          # headless
-bun run test:e2e:ui       # interactive UI mode
-bun run test:e2e:debug    # step through with the inspector
-bun run test:e2e:report   # open the last HTML report
-```
-
-In CI tests retry twice and record a trace on the first retry; the HTML report is uploaded as an
-artifact.
+</details>
 
 ## The Bluetooth mock
 
-`e2e/helpers/bluetooth-mock.ts` injects a fake `navigator.bluetooth` before the app loads
-(`page.addInitScript`). It simulates the desktop, Crafty, Venty and Veazy with their services,
-characteristics, initial values, reads, writes and notification listeners. Use it through the fixture:
+`e2e/helpers/bluetooth-mock.ts` fakes `navigator.bluetooth` for the desktop, Crafty, Venty and Veazy,
+injected with `page.addInitScript`. Use it through the fixture:
 
 ```ts
 import { expect, test } from "./helpers/fixtures";
@@ -104,52 +106,42 @@ test("shows the target temperature", async ({ page, bluetoothDevice }) => {
 });
 ```
 
-`requestDevice` resolves immediately with the configured device, as if the user had picked it in the
-chooser. Writes update the stored value, so a later read returns it. More details in
+`requestDevice` resolves at once with that device; writes update the stored value. More in
 [`e2e/README.md`](https://github.com/firsttris/reactive-volcano-app/blob/main/e2e/README.md).
 
 ## Static checks
 
-- `bun run typecheck`: TypeScript in strict mode, after compiling the messages so missing keys are type
-  errors.
-- `bun run lint`: Biome's recommended rules plus the Solid domain (for example reactivity mistakes),
-  formatting and import order.
+- `bun run typecheck`: strict TypeScript, after compiling the messages, so missing keys are type errors.
+- `bun run lint`: Biome's recommended rules plus the Solid domain, formatting and import order.
 
 ## Continuous integration
 
-`.github/workflows/build.yml` runs on every pull request, on every push to `main` and by hand:
+`.github/workflows/build.yml` runs on every pull request, every push to `main` and by hand:
 
 ```mermaid
 flowchart LR
   C["Lint, unit tests, build<br/>biome ci · bun run test · bun run build"] --> D["Deploy<br/>GitHub Pages"]
   V["Playwright version<br/>from bun.lock"] --> E["E2E tests<br/>Playwright container"]
   E --> D
-  M["Docs<br/>zensical build --strict"] --> D
+  M["Docs<br/>bun run build · check:dist"] --> D
   K["Docker build<br/>pull requests only"]
 ```
 
-- **Lint, unit tests, build** run in one job. Biome reports problems as annotations in the pull request
-  diff; the build includes the type check.
-- **E2E tests** run in the official Playwright container. Its tag is read from `bun.lock`, so
-  updating `@playwright/test` never leaves the container behind. Failures show up as annotations; the
-  HTML report is attached to failed runs.
-- **Docs** tests the Markdown extension in `scripts/docs-last-updated` and builds the website from `docs/` with
-  Zensical (`mkdocs.yml`). `--strict` fails on a broken link or anchor, including links between the pages,
-  so a pull request catches them before they are published. Afterwards it checks the last updated date,
-  that no page links out of `docs/` with `../`, the callouts and that no page loads Google Fonts.
-- **Docker build** (pull requests only) builds the image without pushing it, so a broken `Dockerfile`
-  shows up before a release. It shares the registry build cache with the release's amd64 build, so
-  unchanged stages are not built again.
-- **Deploy** only runs for `main`, after the checks, E2E tests and docs passed: the app and, under
-  `/docs/`, the documentation website ([Releases & deployment](releases.md#github-pages)).
+- **E2E tests** run in the Playwright container whose tag is read from `bun.lock`.
+- **Docs** builds `website/` from `docs/`, type-checks it and runs `bun run check:dist`: broken links and
+  anchors, missing dates, Markdown left as text, foreign fonts.
+- **Docker build** (pull requests only) catches a broken `Dockerfile` before a release and shares the
+  build cache with the release.
+- **Deploy** runs only for `main`, after all checks
+  ([Releases & deployment](releases.md#github-pages)).
 
-A new push to a pull request cancels its outdated run. Changes to the README files, `CONTRIBUTING.md` or
-`LICENSE` alone trigger nothing. Releases are described in [Releases & deployment](releases.md).
+A new push cancels a pull request's outdated run. Changes to only the README files, `CONTRIBUTING.md` or
+`LICENSE` trigger nothing.
 
 ## Testing on a real device
 
-The mock cannot catch timing issues, firmware quirks or browser differences. Before a release, or after
-touching a driver, check on hardware:
+The mock misses timing, firmware quirks and browser differences. Before a release, or after touching a
+driver, check on hardware (on a phone with [remote debugging](development.md#debugging-on-android)):
 
 - connect, disconnect, reconnect; switch the device off while connected (*Connection lost*),
 - change the target quickly with + / − and watch it settle on the last value,
@@ -157,9 +149,3 @@ touching a driver, check on hardware:
 - a full workflow on the desktop, including pause, resume and stop,
 - the self-diagnosis,
 - light and dark mode, German and English, phone and desktop widths.
-
-Use [remote debugging](development.md#debugging-on-android) to see the console on a phone.
-
----
-
-Next: [Releases & deployment](releases.md) · [Development](development.md) · [Documentation index](overview.md)

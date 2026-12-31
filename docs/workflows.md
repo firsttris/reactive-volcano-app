@@ -1,44 +1,57 @@
+---
+description: >-
+  Heat, hold and pump as one automatic sequence on the Volcano Hybrid: run, edit, import and export workflows.
+---
+
 # Workflows
 
-Workflows automate a session on the desktop device (Volcano Hybrid): a list of steps, each one
-heating to a temperature, optionally holding it, then running the air pump. They are stored in your
-browser and can be shared as JSON files.
+A workflow runs a Volcano Hybrid session on its own: heat to a temperature, hold, pump, next step. Press
+▶ on one of the four examples to try it.
+
+> [!WARNING]
+> A workflow switches a heating device on and off automatically. Stay with the device while it runs, keep
+> the manufacturer's instructions in mind and stop it if anything looks wrong.
 
 ![Workflow list](screenshot-volcano-workflows.png)
 
-## Contents
+## Running, pausing, stopping
 
-- [How a workflow runs](#how-a-workflow-runs)
-- [Running, pausing, stopping](#running-pausing-stopping)
-- [Managing workflows](#managing-workflows)
-- [Built-in examples](#built-in-examples)
-- [File format](#file-format)
-- [Where workflows are stored](#where-workflows-are-stored)
-- [Safety](#safety)
+- **Start**: ▶ on a workflow. A bar at the bottom shows the step (*Step 3/11*), the phase (*Heating to
+  180°*, *Holding*, *Pumping*) and the time left.
+- **Pause**: stops the current step and the pump. The heater stays on.
+- **Resume**: repeats that step from its beginning.
+- **Stop**: ends the workflow, heater and pump off.
+
+A workflow also ends by itself, switching heater and pump off and saying why, when
+
+- the heater is switched off on the device or in the app,
+- the temperature is not reached within 20 minutes,
+- the device does not respond.
+
+If heater or pump cannot be switched off, the app says so and offers to try again. Then switch the device
+off by hand.
+
+> [!CAUTION]
+> The workflow runs **in the app**, not on the device. If the connection drops, the app cannot switch
+> anything off: heater and pump keep their state until the device's auto-shutdown.
+
+After a reconnect the app switches a running pump off and shows the workflow as paused. *Resume* works
+for 15 minutes after the drop, as long as you did not reload the page.
+
+**Keep the app visible.** In the background the browser may slow the page down and a step takes longer;
+the app tells you when the pump ran longer than planned.
 
 ## How a workflow runs
 
-Each step has three values:
-
-| Field | Unit | Meaning |
-|---|---|---|
-| Temperature | °C | target for this step (40–230), up to one decimal |
-| Hold time | seconds | how long to wait once the temperature is reached, before pumping (0 = pump at once) |
-| Pump time | seconds | how long the air pump runs (at least 0.5 s) |
-
-For every step the app
-
-1. sets the target temperature,
-2. waits 0.75 s and switches the heater on if it is off,
-3. checks the current temperature every 1.5 s until it is within **±1 °C** of the target,
-4. waits the hold time,
-5. switches the pump on, waits the pump time and switches it off again.
-
-Then the next step starts. After the last step, the heater and the pump are switched off.
+| Step field | Meaning |
+|---|---|
+| Temperature | target in °C, 40–230, one decimal |
+| Hold time | seconds to wait once the temperature is reached (0 = pump at once) |
+| Pump time | seconds the air pump runs, at least 0.5 |
 
 ```mermaid
 stateDiagram-v2
-  direction LR
+  direction TB
   [*] --> Heating: set target, heater on
   Heating --> Holding: within ±1 °C
   Holding --> Pumping: hold time over
@@ -46,57 +59,31 @@ stateDiagram-v2
   Pumping --> [*]: last step: heater and pump off
 ```
 
-## Running, pausing, stopping
-
-- **Start**: the ▶ button on a workflow. A bar at the bottom of every screen shows *Step 3/11*, the
-  phase (*Heating to 180°*, *Holding*, *Pumping*) and the time left in that phase.
-- **Pause**: interrupts the current step at once and switches the pump off. The heater stays on.
-- **Resume**: repeats the interrupted step from its beginning.
-- **Stop**: ends the workflow and switches heater and pump off.
-
-A workflow also ends by itself, with heater and pump switched off and a message why, when
-
-- the heater is switched off on the device or in the app,
-- the temperature is not reached within 20 minutes,
-- the device does not respond.
-
-If heater or pump cannot be switched off, the app says so and offers to try again. Then switch the
-device off by hand.
-
-**Lost connection.** The workflow runs **in the app**, not on the device. When the connection drops,
-the app cannot switch anything off: heater and pump keep their last state on the device, which then
-follows its own auto-shutdown. Once the app is connected again it switches a running pump off and
-shows the workflow as paused at the interrupted step. *Resume* continues it, for up to 15 minutes
-after the drop and as long as the page was not reloaded.
-
-**In the background.** The screen stays on while a workflow runs. If you switch to another app or lock
-the phone, the browser may slow the page down or suspend it, and a step then takes longer. The app
-tells you when the pump ran longer than planned. Keep the app visible during a workflow.
-
 ## Managing workflows
 
-- **New**: creates an empty workflow and opens its steps.
-- **Tap a workflow** to open its steps. The list shows their number and how long holding and pumping
-  take in total; heating comes on top, it depends on the device.
-- **⋯ menu** on a workflow: rename, edit steps, share as a link, export, delete. Deleting can be undone
-  from the notification that appears.
-- **Edit steps**: tap a step to unfold its temperature, hold time and pump time; changes are saved at
-  once. *Add step* adds one with the values of the step before. The temperature is edited in the unit
-  set on the Volcano: the slider jumps in 5° steps (°C or °F), the −/+ buttons next to it change
-  single degrees. In Fahrenheit mode the step is stored in °C with one decimal, so every whole °F is
-  kept exactly.
-- **Without a device**: *Workflows* on the connect screen opens the same list. Everything works there
-  except starting a workflow.
-- **Import & export** (the download button next to *New*):
-  - *Export workflow*: one workflow as `<name>_workflow.json`.
-  - *Import single workflow*: adds the workflow from such a file.
-  - *Export all workflows*: everything as `all_workflows_<date>.json`.
-  - *Import all workflows*: **replaces** all existing workflows with the ones from the file, after a
-    confirmation.
+- **New**: an empty workflow, open for editing.
+- **Tap a workflow** for its steps. The list shows their number and the total hold and pump time; heating
+  comes on top.
+- **⋯ menu**: rename, edit steps, share as a link, export, delete (undo in the notification).
+- **Edit steps**: tap a step for temperature, hold and pump time; changes are saved at once. *Add step*
+  copies the previous one. Temperatures use the Volcano's unit: the slider jumps 5°, −/+ change 1°. In °F
+  the step is stored in °C with one decimal, so every whole °F is kept.
+- **Without a device**: *Workflows* on the connect screen; everything works except starting.
+
+### Import and export
+
+The download button next to *New*:
+
+| Action | Result |
+|---|---|
+| *Export workflow* | one workflow as `<name>_workflow.json` |
+| *Import single workflow* | adds the workflow from such a file |
+| *Export all workflows* | all as `all_workflows_<date>.json` |
+| *Import all workflows* | **replaces** all your workflows after you confirm |
 
 ## Built-in examples
 
-On first start the app creates four workflows you can change or delete:
+Created on first start; change or delete them freely.
 
 | Name | Steps |
 |---|---|
@@ -107,10 +94,10 @@ On first start the app creates four workflows you can change or delete:
 
 ## File format
 
-Files are plain JSON. IDs are not exported; every import gets fresh ones, so importing the same file
-twice gives two independent copies.
+Plain JSON without IDs: every import creates a new copy.
 
-**One workflow** (`Export workflow`):
+<details>
+<summary>Example: one workflow</summary>
 
 ```json
 {
@@ -125,7 +112,10 @@ twice gives two independent copies.
 }
 ```
 
-**All workflows** (`Export all workflows`):
+</details>
+
+<details>
+<summary>Example: all workflows</summary>
 
 ```json
 {
@@ -139,29 +129,23 @@ twice gives two independent copies.
 }
 ```
 
+</details>
+
 Rules on import:
 
 - `name` must be present, `workflowSteps` must be an array.
 - `temperature`, `holdTimeInSeconds` and `pumpTimeInSeconds` must be numbers in every step.
-- `exportedAt`, `version` and `totalWorkflows` are informational and ignored.
-- Temperatures outside 40–230 °C are clamped to that range when the step runs.
+- `exportedAt`, `version` and `totalWorkflows` are ignored.
+- Temperatures outside 40–230 °C are clamped when the step runs.
 
-A file that breaks a rule is rejected as a whole with *Invalid workflow file*; nothing is changed.
+A file that breaks a rule is rejected as a whole (*Invalid workflow file*); nothing changes.
 
 ## Where workflows are stored
 
-In the browser's IndexedDB (database `VolcanoWorkflowDB`, store `keyValueStore`, keys `workflowList`
-and `selectedWorkflowId`). They stay on this device and in this browser profile: another browser,
-another phone or a private window starts with the examples. Use export / import or a
-[backup](usage.md#app-settings-and-backup) to move them.
-Clearing the site data in the browser deletes them. See [Privacy & security](privacy-security.md).
+Only in this browser, on this device ([details](privacy-security.md#what-is-stored-in-your-browser)).
+Another browser, another phone or a private window starts with the examples, and clearing the site data
+deletes them. Move them with export / import or a [backup](usage.md#app-settings-and-backup).
 
 ## Safety
 
-A workflow switches a heating device on and off automatically. Stay with the device while a workflow
-runs, keep the manufacturer's instructions in mind and stop the workflow if anything looks wrong. See
-the [legal notice](legal.md#safety-and-intended-use).
-
----
-
-Next: [Usage](usage.md) · [Architecture](architecture.md#workflows) · [Documentation index](overview.md)
+Heed the [warning above](#workflows) and the [legal notice](legal.md#safety-and-intended-use).

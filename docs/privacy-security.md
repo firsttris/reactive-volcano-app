@@ -1,28 +1,20 @@
+---
+description: >-
+  What the app stores, what leaves your device, Bluetooth permissions, HTTPS and how to report a vulnerability.
+---
+
 # Privacy & security
 
-The short version: the app has no server. It runs in your browser, talks to your device over Bluetooth
-and to nothing else.
-
-## Contents
-
-- [What leaves your device](#what-leaves-your-device)
-- [What is stored in your browser](#what-is-stored-in-your-browser)
-- [Bluetooth permissions](#bluetooth-permissions)
-- [Why HTTPS is required](#why-https-is-required)
-- [Hosting and third parties](#hosting-and-third-parties)
-- [Supply chain](#supply-chain)
-- [Reporting a vulnerability](#reporting-a-vulnerability)
+The app has no server. It runs in your browser, talks to your device over Bluetooth and to nothing else.
 
 ## What leaves your device
 
-**Nothing, as far as the app is concerned.** It makes no network requests of its own: no API, no
-analytics, no crash reporting, no fonts or scripts from third-party CDNs (fonts and icons are bundled).
-The only network traffic is loading the app's files from where it is hosted, and the service worker
-checking that host for a new version.
+**Nothing.** The app sends no requests of its own: no API, analytics or crash reporting, no third-party
+fonts or scripts. The only traffic is loading its files from where it is hosted, and checking there for a new
+version.
 
-The device data the app reads (temperatures, settings, serial number, firmware version, runtime) is
-held in memory while connected and discarded when you disconnect. The self-diagnosis builds a
-support report on screen, but never sends it.
+What it reads from the device (temperatures, settings, serial number, firmware, runtime) stays in memory
+until you disconnect. The self-diagnosis shows a support report but never sends it.
 
 ## What is stored in your browser
 
@@ -36,31 +28,31 @@ support report on screen, but never sends it.
 | Last device | `localStorage` | `lastBluetoothDevice` | name, type and the browser's own id, to offer it again |
 | App files | Cache Storage (service worker) | `workbox-precache-…` | offline start |
 
-No cookies and no tracking identifiers. The name of a Venty or Veazy contains its serial number, so the
-last device entry does too. Nothing of this is sent anywhere; a backup is a file you save yourself. Remove everything through the browser's site settings
-(*Clear data* for the site), or uninstall the PWA.
+No cookies, no tracking identifiers, nothing is sent anywhere; a backup is a file you save yourself. The
+name of a Venty or Veazy contains its serial number, so the last device entry does too.
+
+To remove everything, use *Clear data* in the browser's site settings or uninstall the PWA.
 
 ## Bluetooth permissions
 
-Web Bluetooth is designed so a page cannot reach any device without you:
+A page cannot reach any device without you:
 
-- A page can only **ask**; the browser shows its own device chooser and you pick the device.
-- The app filters the chooser to device names starting with `STORZ&BICKEL`, `Storz&Bickel` or `S&B` and
-  to the known services, so it never sees unrelated devices.
-- Nothing connects without a tap. Where the browser keeps the permission for a device you picked, the app
-  offers the last used one directly; you can revoke that in the browser's site settings.
+- It can only **ask**; you pick the device in the browser's own chooser.
+- The chooser is filtered to names starting with `STORZ&BICKEL`, `Storz&Bickel` or `S&B` and to the known
+  services, so the app never sees other devices.
+- Nothing connects without a tap. Where the browser keeps the permission, the app offers the last used
+  device directly; revoke that in the browser's site settings.
 - Closing the tab or tapping *Disconnect* ends the connection.
 
-The app writes only the values its controls represent (temperatures, heater, pump, display and
-charging options, find my device, factory reset after confirmation). It contains no firmware update
-function and does not touch the device's bootloader.
+The app writes only what its controls show (temperatures, heater, pump, display and charging options, find
+my device, factory reset after confirmation). It cannot update firmware and does not touch the bootloader.
 
 ## Why HTTPS is required
 
-Browsers expose powerful APIs such as Bluetooth only in a
-[secure context](https://developer.mozilla.org/docs/Web/Security/Secure_Contexts): `https://` or
-`localhost`. This prevents a network attacker from injecting a page that talks to your devices. If you
-host the app yourself, serve it over HTTPS ([Self-hosting](self-hosting.md#https-with-a-reverse-proxy)).
+Browsers allow Bluetooth only in a
+[secure context](https://developer.mozilla.org/docs/Web/Security/Secure_Contexts) (`https://` or
+`localhost`), so no network attacker can inject a page that talks to your devices. Serve your own instance
+over HTTPS ([Self-hosting](self-hosting.md#https-with-a-reverse-proxy)).
 
 ## Hosting and third parties
 
@@ -84,7 +76,3 @@ host the app yourself, serve it over HTTPS ([Self-hosting](self-hosting.md#https
 Please do not open a public issue for security problems. Use GitHub's
 [private vulnerability reporting](https://github.com/firsttris/reactive-volcano-app/security/advisories/new)
 for this repository, or contact the maintainer through the GitHub profile.
-
----
-
-Next: [Legal notice](legal.md) · [Architecture](architecture.md) · [Documentation index](overview.md)

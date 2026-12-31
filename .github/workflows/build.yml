@@ -1,6 +1,6 @@
 name: Build
 
-# Pull requests: lint, unit tests, build, the documentation (Zensical), E2E tests
+# Pull requests: lint, unit tests, build, the documentation website, E2E tests
 # and a Docker build check.
 # Pushes to main: the same checks, then deployment to GitHub Pages: the app at
 # https://firsttris.github.io/reactive-volcano-app/ and the documentation
@@ -75,13 +75,17 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # docs/ as a website with Zensical (mkdocs.yml). --strict fails on a
-  # broken link or anchor, so pull requests catch them before they are published.
+  # docs/ as a website with Astro Starlight (website/). check:dist fails on a broken link or anchor,
+  # Markdown left as text, fonts from elsewhere or a page without its date, so pull requests catch
+  # them before they are published.
   docs:
     name: Docs
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -89,58 +93,57 @@ jobs:
           # The last updated date under every page comes from the last commit of its file
           fetch-depth: 0
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          python-version: "3.15"
-          cache: pip
-          cache-dependency-path: requirements-docs.txt
+          bun-version-file: package.json
 
-      - name: Install Zensical
-        run: pip install -r requirements-docs.txt
-
-      - name: Test the Markdown extension
-        run: python -m unittest discover -s scripts/docs-last-updated
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: zensical build --strict
+        run: bun run build
 
-      # Without git history the date is missing without failing the build; it shows here
-      - name: Check the last updated date
-        run: grep -q 'class="last-updated"' site/overview.html
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Check the built pages
+        run: bun run check:dist
 
       # The home page is the product page; the former overview stays in the navigation
       - name: Check the start page
         run: |
-          grep -q 'class="showcase-hero"' site/index.html
-          test -f site/overview.html
+          grep -q 'class="showcase-hero"' dist/index.html
+          test -f dist/overview.html
 
-      # Preview when a link is shared on every page, structured data on the home page (overrides/main.html)
+      # Preview when a link is shared on every page, structured data on the home page (website/astro.config.ts)
       - name: Check Open Graph and JSON-LD
         run: |
-          test -z "$(grep -L 'property="og:image"' site/*.html)"
-          grep -q 'application/ld+json' site/index.html
+          test -z "$(grep -L 'property="og:image"' dist/*.html dist/de/*.html)"
+          grep -q 'application/ld+json' dist/index.html
 
-      # Files outside docs/ are linked with their GitHub URL, as the website cannot serve them;
-      # --strict only catches relative links to Markdown files. docs/solid-2.0 is a copied reference,
-      # not part of the website (exclude_docs in mkdocs.yml), so it is left out
+      # Files outside docs/ are linked with their GitHub URL, as the website cannot serve them.
+      # docs/de may link one level up, to the other language. docs/solid-2.0 is a copied reference,
+      # not part of the website, so it is left out
       - name: Check for links out of docs/
-        run: "! grep -rnE '\\]\\(\\.\\./' docs --include='*.md' --exclude-dir=solid-2.0"
+        run: |
+          ! grep -rnE '\]\(\.\./' ../docs --include='*.md' --exclude-dir=solid-2.0 --exclude-dir=de &&
+            ! grep -rnE '\]\(\.\./\.\./' ../docs/de
 
-      # Every GitHub-style callout is a box; a paragraph starting with the marker means pymdownx.quotes is missing
+      # Every GitHub-style callout is a box; a paragraph starting with the marker means it was left as text
       - name: Check the callouts
-        run: "! grep -rlE '<p>\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\]' site --include='*.html'"
+        run: "! grep -rlE '<p>\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\]' dist --include='*.html'"
 
-      # Privacy: fonts come from the site itself (privacy plugin), not from Google Fonts
+      # Privacy: fonts come from the site itself, not from Google Fonts
       - name: Check for Google Fonts
-        run: "! grep -rlE '//fonts\\.(googleapis|gstatic)\\.com' site --include='*.html'"
+        run: "! grep -rlE '//fonts\\.(googleapis|gstatic)\\.com' dist --include='*.html'"
 
       - name: Upload docs
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: docs-site
-          path: site
+          path: website/dist
           if-no-files-found: error
           retention-days: 1
 

@@ -1,0 +1,21 @@
+/* The start page shows phone screens: the text gets more room than the picture next to it */
+@media screen and (min-width: 60em) {
+  .sl-markdown-content .showcase-feature {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .sl-markdown-content .showcase-feature--flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+
+  /* Six cards: three columns instead of a half-empty second row */
+  .sl-markdown-content .showcase-cards--sechs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* On the other pages a phone screenshot would fill the column and push the text far down */
+.sl-markdown-content img[src*="screenshot-"]:not(.showcase-phone img) {
+  max-width: min(20rem, 100%);
+  height: auto;
+}

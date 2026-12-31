@@ -1,3 +1,8 @@
+---
+description: >-
+  No affiliation with Storz & Bickel, trademarks, no warranty, intended use and license of the Reactive Volcano App.
+---
+
 # Legal notice
 
 [English](#english) · [Deutsch](#deutsch)
