@@ -21,10 +21,7 @@ const WRITE_DEBOUNCE_MS = 300;
 const IGNORE_UPDATES_AFTER_WRITE_MS = 1000;
 
 type DebouncedField =
-  | "targetTemp"
-  | "boostTemp"
-  | "ledBrightness"
-  | "autoOffCountdown";
+  "targetTemp" | "boostTemp" | "ledBrightness" | "autoOffCountdown";
 
 export interface CraftyState extends CraftyValues {
   loaded: boolean;
